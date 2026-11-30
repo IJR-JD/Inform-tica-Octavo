@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -47,24 +47,25 @@ jobs:
         uses: actions/deploy-pages@v4
   verify-public:
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.58.2 && npx playwright install chromium
-      - name: Verify exact public release from fresh browser
-        env:
-          TI8_BASE: https://ijr-jd.github.io/Inform-tica-Octavo/
-          TI8_RELEASE: ${{ github.sha }}
-        run: node tests/open-learning-smoke.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.58.2 && npx playwright install --with-deps chromium
       - name: Real public Excel Enterprise 3D smoke
         env:
           TI8_BASE: https://ijr-jd.github.io/Inform-tica-Octavo/
           TI8_RELEASE: ${{ github.sha }}
         run: node tests/excel-enterprise-smoke.mjs
+      - name: Verify exact public release from fresh browser
+        if: success() || failure()
+        env:
+          TI8_BASE: https://ijr-jd.github.io/Inform-tica-Octavo/
+          TI8_RELEASE: ${{ github.sha }}
+        run: node tests/open-learning-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
