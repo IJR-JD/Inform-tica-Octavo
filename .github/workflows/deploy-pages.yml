@@ -63,7 +63,9 @@ jobs:
         env:
           TI8_BASE: https://ijr-jd.github.io/Inform-tica-Octavo/
           TI8_RELEASE: ${{ github.sha }}
-        run: node tests/excel-enterprise-smoke.mjs
+        run: |
+          node tests/excel-enterprise-economy.mjs
+          node tests/excel-enterprise-smoke.mjs
       - name: Verify exact public release from fresh browser
         if: success() || failure()
         env:
