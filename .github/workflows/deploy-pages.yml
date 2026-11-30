@@ -19,6 +19,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bundle game dependencies
+        run: |
+          cd excel-enterprise-3d
+          npm pack three@0.160.1 --silent
+          tar -xzf three-0.160.1.tgz package/build/three.module.js
+          cp package/build/three.module.js .
+          rm -rf package three-0.160.1.tgz
+          curl -fsSL --retry 2 --max-time 30 https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js -o xlsx.full.min.js
+          npm pack peerjs@1.5.4 --silent
+          tar -xzf peerjs-1.5.4.tgz package/dist/peerjs.min.js
+          cp package/dist/peerjs.min.js .
+          rm -rf package peerjs-1.5.4.tgz
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Stamp deployed commit
@@ -45,6 +60,11 @@ jobs:
           TI8_BASE: https://ijr-jd.github.io/Inform-tica-Octavo/
           TI8_RELEASE: ${{ github.sha }}
         run: node tests/open-learning-smoke.mjs
+      - name: Real public Excel Enterprise 3D smoke
+        env:
+          TI8_BASE: https://ijr-jd.github.io/Inform-tica-Octavo/
+          TI8_RELEASE: ${{ github.sha }}
+        run: node tests/excel-enterprise-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
