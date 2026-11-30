@@ -1,35 +1,35 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {mkdir,readFile} from 'node:fs/promises';
-const base=(process.env.TI8_BASE||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
-const release=process.env.TI8_RELEASE||'local';
+import {mkdir,readFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const base=(process.env.TI8_BASE||'http://127.0.0.1:8765/').replace(/\/?$/,'/'),release=process.env.TI8_RELEASE||'local',url=base+'excel-enterprise-3d/?release='+release;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader']});
-await mkdir('qa-public',{recursive:true});
+await mkdir('qa-public',{recursive:true});const tmp=await mkdtemp(join(tmpdir(),'ti8-game-'));
 const ctx=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:1000}});
 const errors=[];const a=await ctx.newPage(),b=await ctx.newPage();for(const p of [a,b])p.on('pageerror',e=>errors.push(e.message));
-const wait=async(p,id,value)=>{await p.waitForFunction(([id,value])=>document.getElementById(id)?.textContent===value,[id,value],{timeout:30000})};
-async function edit(p,role,edits,invalid=false){
- await p.locator('#role').selectOption(role);
- const d=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.locator('#download').click()]);const raw=await readFile(await d[0].path());
- assert.equal(raw.subarray(0,2).toString(),'PK','actual XLSX ZIP magic');
- const bytes=await p.evaluate(({raw,role,edits})=>{const X=window.XLSX,w=X.read(new Uint8Array(raw),{type:'array'}),s=w.Sheets[role];for(const [k,v] of Object.entries(edits))s[k]=typeof v==='string'?{t:'n',v:0,f:v.slice(1)}:{t:'n',v};return Array.from(new Uint8Array(X.write(w,{bookType:'xlsx',type:'array'})))},{raw:[...raw],role,edits});
- await p.locator('#file').setInputFiles({name:role+'.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(bytes)});
- await p.locator('#apply').click();
- await p.waitForFunction(invalid=>document.querySelector('#message').textContent.includes(invalid?'Out of range':'Cambios aceptados'),invalid,{timeout:30000});
-}
+const wait=async(p,id,value)=>p.waitForFunction(([id,v])=>document.getElementById(id)?.textContent===v,[id,value],{timeout:30000});
+const attr=async(p,key,value)=>p.waitForFunction(([key,v])=>document.querySelector('#scene').dataset[key]===String(v),[key,value],{timeout:30000});
+const click=async(p,id)=>p.locator('#'+id).click();
+const tab=async(p,role)=>p.locator('[data-role="'+role+'"]').click();
+async function apply(p){await click(p,'apply');await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('Decisiones aplicadas'),null,{timeout:30000})}
+async function download(p,role){const [d]=await Promise.all([p.waitForEvent('download',{timeout:30000}),click(p,'download')]);const file=join(tmp,role+'-'+Date.now()+'.xlsx');await d.saveAs(file);assert.equal((await readFile(file)).subarray(0,2).toString(),'PK');return file}
+async function modify(file,edits){execFileSync('python',['-c','import sys,json,openpyxl; p=sys.argv[1]; w=openpyxl.load_workbook(p); s=w.active; edits=json.loads(sys.argv[2]); [(setattr(s[k],"value",v)) for k,v in edits.items()]; w.save(p); w.close()',file,JSON.stringify(edits)])}
+const check=(file,cell,expected)=>{const v=execFileSync('python',['-c','import sys,openpyxl,json; w=openpyxl.load_workbook(sys.argv[1]); print(json.dumps(w.active[sys.argv[2]].value))',file,cell],{encoding:'utf8'});assert.equal(JSON.parse(v),expected)};
 try{
- const response=await a.goto(base+'?release='+release);assert.equal(response.status(),200);assert.ok(await a.locator('a[href="excel-enterprise-3d/"]').first().isVisible());
- const url=base+'excel-enterprise-3d/?release='+release;
- for(const p of [a,b]){const r=await p.goto(url);assert.equal(r.status(),200);await wait(p,'produced','60');await p.locator('#scene canvas').waitFor({timeout:30000});await p.waitForFunction(()=>document.querySelector('#scene').dataset.machines==='3');}
- await a.screenshot({path:'qa-public/excel-enterprise-before.png',fullPage:true});
- await edit(a,'Operations',{B2:99},true);await wait(a,'produced','60');
- await edit(a,'Operations',{B2:5,B3:'=B2*2'});
- for(const p of [a,b]){await wait(p,'produced','100');await p.waitForFunction(()=>document.querySelector('#scene').dataset.machines==='5'&&document.querySelector('#scene').dataset.workers==='10');}
- await edit(b,'Sales',{B3:90});
- await edit(a,'Finance',{B2:12000});
- for(const p of [a,b]){await wait(p,'sold','90');await wait(p,'stock','10');await p.waitForFunction(()=>document.querySelector('#scene').dataset.crates==='1'&&document.querySelector('#scene').dataset.trucks==='5'&&document.querySelector('#mission-result').dataset.complete==='true');}
- await a.locator('#camera-left').click();await a.screenshot({path:'qa-public/excel-enterprise-after.png',fullPage:true});
- await b.reload();await wait(b,'produced','100');await b.waitForFunction(()=>document.querySelector('#mission-result').dataset.complete==='true');
- await b.locator('#room').fill('ISOLATION');await b.locator('#join').click();await wait(b,'produced','60');assert.deepEqual(errors,[]);
- console.log('PASS: public route + hub link; actual XLSX download/edit/import; formula recalculation; invalid workbook rejection; two-tab sync; real WebGL canvas + 3D object state; mission completion; persistence; room isolation; zero JS errors');
-}finally{await browser.close()}
+ if(release!=='local'){let seen='';for(let i=0;i<12;i++){try{seen=(await(await fetch(base+'release.json?check='+release+'-'+i,{cache:'no-store'})).json()).commit;if(seen===release)break}catch{}await new Promise(r=>setTimeout(r,5000))}assert.equal(seen,release)}
+ const res=await a.goto(base);assert.equal(res.status(),200);assert.ok(await a.locator('a[href="excel-enterprise-3d/"]').first().isVisible());
+ for(const p of [a,b]){assert.equal((await p.goto(url)).status(),200);await wait(p,'produced','60');await p.locator('#scene canvas').waitFor();await attr(p,'machines',3);await p.waitForFunction(()=>+document.querySelector('#scene').dataset.drawCalls>0);await p.waitForFunction(()=>+document.querySelector('#scene').dataset.triangles>100)}
+ const bounds=await a.evaluate(()=>{const s=document.querySelector('.sheet').getBoundingClientRect(),w=document.querySelector('.world').getBoundingClientRect();return {left:s.left,right:s.right,world:w.left}});assert.ok(bounds.right<=bounds.world&&bounds.left<bounds.world);await a.screenshot({path:'qa-public/enterprise-v2-01-initial.png',fullPage:true});
+ await a.locator('#cell-B2').fill('99');assert.ok(await a.locator('#apply').isDisabled());await wait(a,'produced','60');await a.locator('#cell-B2').fill('5');await a.locator('#cell-B3').focus();await a.locator('#formula-bar').fill('=B2*2');await wait(a,'result-C3','10');await wait(a,'produced','60');await apply(a);
+ for(const p of [a,b]){await wait(p,'produced','100');await attr(p,'machines',5);await attr(p,'workers',10);await attr(p,'crates',4);await attr(p,'products',5)}
+ const f=await download(a,'Operations');check(f,'B2',5);check(f,'B3','=B2*2');check(f,'C3','=B3');await modify(f,{B2:4,B3:'=B2*2',B4:100});await a.locator('#file').setInputFiles(f);await a.waitForFunction(()=>document.querySelector('#message').textContent.includes('XLSX importado'));await wait(a,'result-C3','8');assert.equal(await a.locator('#cell-B3').inputValue(),'=B2*2');await apply(a);for(const p of [a,b]){await wait(p,'produced','80');await attr(p,'machines',4);await attr(p,'workers',8)}
+ await a.locator('#cell-B2').fill('5');await apply(a);await wait(a,'produced','100');await tab(b,'Sales');await b.locator('#cell-B3').fill('90');await apply(b);await tab(a,'Finance');await a.locator('#cell-B2').fill('1000');await apply(a);for(const p of [a,b]){await wait(p,'produced','0');await attr(p,'activeMachines',0);await attr(p,'products',0);await attr(p,'trucks',0);await attr(p,'stopped',true)}
+ await a.screenshot({path:'qa-public/enterprise-v2-02-budget-stop.png',fullPage:true});
+ await a.locator('#cell-B2').fill('12000');await apply(a);for(const p of [a,b]){await wait(p,'produced','100');await wait(p,'sold','90');await wait(p,'stock','10');await wait(p,'profit','3.000');await attr(p,'crates',1);await attr(p,'trucks',5);await attr(p,'stopped',false);await p.waitForFunction(()=>document.querySelector('#mission-result').dataset.complete==='true')}
+ const before=await a.locator('#scene').getAttribute('data-camera');await click(a,'camera-left');assert.notEqual(await a.locator('#scene').getAttribute('data-camera'),before);await click(a,'zoom-in');const zoomed=await a.locator('#scene').getAttribute('data-camera');assert.ok(zoomed.endsWith('1.200'));await click(a,'camera-top');await a.waitForFunction(()=>document.querySelector('#scene').dataset.camera.includes('0.015'));const box=await a.locator('#scene canvas').boundingBox();assert.ok(box.width>350&&box.height>300);await a.mouse.move(box.x+box.width*.5,box.y+box.height*.5);await a.mouse.down();await a.mouse.move(box.x+box.width*.5+55,box.y+box.height*.5+25,{steps:6});await a.mouse.up();assert.notEqual(await a.locator('#scene').getAttribute('data-camera'),'0.000,0.015,1.000');await click(a,'camera-reset');assert.equal(await a.locator('#scene').getAttribute('data-camera'),before);
+ await a.screenshot({path:'qa-public/enterprise-v2-03-completed.png',fullPage:true});await b.reload();await wait(b,'produced','100');assert.equal(await b.locator('#cell-B3').inputValue(),'=B2*2');await b.locator('details.room summary').click();await b.locator('#room').fill('ISOLATION');await click(b,'join');await wait(b,'produced','60');
+ const mobile=await browser.newPage({viewport:{width:390,height:844}});mobile.on('pageerror',e=>errors.push(e.message));await mobile.goto(url);await wait(mobile,'produced','60');await mobile.locator('#scene canvas').waitFor();assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));await mobile.screenshot({path:'qa-public/enterprise-v2-04-mobile.png',fullPage:true});await mobile.close();
+ assert.deepEqual(errors,[]);console.log('PASS V2: live public route and exact commit; left editable spreadsheet; formula bar and recalculation; XLSX export preserves formulas; external openpyxl edit/import; two-tab synchronization; budget stops actual production and rendering; mission; real GPU draw calls; orbit, zoom, top view and drag; responsive mobile; persistence, isolation and zero JavaScript exceptions');
+}finally{await browser.close();await rm(tmp,{recursive:true,force:true})}

@@ -55,6 +55,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.58.2 && npx playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install openpyxl==3.1.5
       - name: Real public Excel Enterprise 3D smoke
         env:
           TI8_BASE: https://ijr-jd.github.io/Inform-tica-Octavo/
