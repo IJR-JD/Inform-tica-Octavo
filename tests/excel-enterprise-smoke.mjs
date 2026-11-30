@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mkdir,mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';import {join} from 'node:path';import {execFileSync} from 'node:child_process';
-const base=(process.env.TI8_BASE||'http://127.0.0.1:8765/').replace(/\/?$/,'/'),release=process.env.TI8_RELEASE||'local',url=base+'excel-enterprise-3d/?release='+release;
+const base=(process.env.TI8_BASE||'http://127.0.0.1:8765/').replace(/\/?$/,'/'),release=process.env.TI8_RELEASE||'local',url=base+'excel-enterprise-3d/?mode=free&release='+release;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader']});await mkdir('qa-public',{recursive:true});const tmp=await mkdtemp(join(tmpdir(),'ti8-v3-'));
 const ctx=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:1000}}),a=await ctx.newPage(),b=await ctx.newPage();const errors=[];for(const p of [a,b]){p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept())}
 const wait=(p,id,v)=>p.waitForFunction(([id,v])=>document.getElementById(id)?.textContent===v,[id,v],{timeout:30000});

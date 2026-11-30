@@ -65,6 +65,8 @@ jobs:
           TI8_RELEASE: ${{ github.sha }}
         run: |
           node tests/excel-enterprise-economy.mjs
+          node tests/excel-enterprise-campaign.mjs
+          node tests/excel-enterprise-campaign-smoke.mjs
           node tests/excel-enterprise-smoke.mjs
       - name: Verify exact public release from fresh browser
         if: success() || failure()
