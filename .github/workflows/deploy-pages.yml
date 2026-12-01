@@ -41,6 +41,7 @@ jobs:
           node tests/excel-enterprise-campaign.mjs
           node tests/excel-enterprise-assets.mjs
           node tests/excel-enterprise-tutorial.mjs
+          node tests/excel-enterprise-career.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Stamp deployed commit
@@ -73,6 +74,7 @@ jobs:
         run: |
           node tests/excel-enterprise-economy.mjs
           node tests/excel-enterprise-campaign.mjs
+          node tests/excel-enterprise-career-smoke.mjs
           node tests/excel-enterprise-tutorial-smoke.mjs
           node tests/excel-enterprise-assets-smoke.mjs
           node tests/excel-enterprise-campaign-smoke.mjs
