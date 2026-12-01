@@ -34,6 +34,12 @@ jobs:
           tar -xzf peerjs-1.5.4.tgz package/dist/peerjs.min.js
           cp package/dist/peerjs.min.js .
           rm -rf package peerjs-1.5.4.tgz
+      - name: Pre-deploy regression and asset validation
+        run: |
+          find excel-enterprise-3d -name '*.mjs' -print0 | xargs -0 -n1 node --check
+          node tests/excel-enterprise-economy.mjs
+          node tests/excel-enterprise-campaign.mjs
+          node tests/excel-enterprise-assets.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Stamp deployed commit
@@ -66,6 +72,7 @@ jobs:
         run: |
           node tests/excel-enterprise-economy.mjs
           node tests/excel-enterprise-campaign.mjs
+          node tests/excel-enterprise-assets-smoke.mjs
           node tests/excel-enterprise-campaign-smoke.mjs
           node tests/excel-enterprise-smoke.mjs
       - name: Verify exact public release from fresh browser
