@@ -18,3 +18,6 @@ Five sequential skill gates: exact cell references, SUM/MAX for purchases, ROUND
 
 ## V9 — Asset Studio / QA
 15 original procedural model types, 3 SVG customer portraits, 4 opt-in synthesized audio cues, and a WebGL asset gallery at assets/. All 15 model types are instantiated by the live scene; machine/customer state materials are isolated. Geometry/material caching reduces repeated allocations. New QA adds pre-deployment syntax/economy/formula/asset gates and public browser checks for live assets, gallery, draft feedback, tampered reference data and audio controls. V8 campaign and free-mode storage are preserved. See QA-V9.md for scope and limitations.
+
+## V10 — Guided Business Academy
+Five progressively scaffolded contracts: references, SUM, MIN, MAX, IF. Editable cells 3/4/5/8/9, fixed wage, controlled presets, repeated core skills, no-cost rehearsal, separate settlement, repeatable attempts. Campaign v3 storage is new; V9 campaign saved separately, free mode unchanged. See QA-V10.md.
