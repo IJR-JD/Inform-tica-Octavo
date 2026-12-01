@@ -21,3 +21,6 @@ Five sequential skill gates: exact cell references, SUM/MAX for purchases, ROUND
 
 ## V10 — Guided Business Academy
 Five progressively scaffolded contracts: references, SUM, MIN, MAX, IF. Editable cells 3/4/5/8/9, fixed wage, controlled presets, repeated core skills, no-cost rehearsal, separate settlement, repeatable attempts. Campaign v3 storage is new; V9 campaign saved separately, free mode unchanged. See QA-V10.md.
+
+## V11 — Interactive Academy
+Optional inline tutorial (Tutorial guiado / Abrir academia) includes a seven-step introduction, five isolated formula practice exercises using the same evaluator, and state-aware mission guides for all five campaign levels plus free mode. Actual camera/customer/sheet/preview events and saved skill checks unlock guide steps; no automatic writes or settlements. Practice completion is session-local and does not affect XP, economy or campaign. Hints and solutions are available on demand. The V10 campaign namespace is preserved.

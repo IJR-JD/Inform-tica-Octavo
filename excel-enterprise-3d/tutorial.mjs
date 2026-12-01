@@ -1,0 +1,42 @@
+import {INTRO,PRACTICE,levelSteps,gatePassed,checkPractice} from './tutorial-content.mjs';
+export function createTutorial({getState,goExcel,openWorld,showBalance,leaveFocus}){
+ const $=id=>document.getElementById(id),panel=$('tutorial-panel'),events={},practiceDone=new Set(),drafts={};let mode='intro',index=0,lessonIndex=0,active=false,lastTicket='',lastRevision=-1,highlight=null,practiceResult=null;const positions={intro:0,level:0};
+ const read=()=>{try{return JSON.parse(sessionStorage.getItem('ijr-tutorial-v11')||'{}')}catch{return {}}};const saved=read();if(Array.isArray(saved.practice))saved.practice.forEach(i=>{if(PRACTICE.some(p=>p.id===i))practiceDone.add(i)});if(practiceDone.has('reference'))events.practice=true;
+ function persist(){try{sessionStorage.setItem('ijr-tutorial-v11',JSON.stringify({practice:[...practiceDone]}))}catch{}}
+ function unmark(){highlight?.classList.remove('tutorial-target');highlight=null}
+ function mark(el){unmark();if(!el||el.hidden)return;highlight=el;el.classList.add('tutorial-target');el.scrollIntoView({block:'center',inline:'nearest'});if(el.matches('button,input'))el.focus({preventScroll:true})}
+ function steps(){return mode==='intro'?INTRO:levelSteps(getState())}
+ function render(){if(!active)return;const s=getState();if(!s)return;const ticket=s.ticket;if(lastTicket!==ticket){if(lastTicket){delete events.preview;positions.level=0;if(mode==='level')index=0}lastTicket=ticket}if(lastRevision!==s.revision){if(lastRevision!==-1)delete events.preview;lastRevision=s.revision}
+ $('tutorial-intro').setAttribute('aria-pressed',String(mode==='intro'));$('tutorial-level').setAttribute('aria-pressed',String(mode==='level'));$('tutorial-practice').setAttribute('aria-pressed',String(mode==='practice'));$('tutorial-level').textContent=s.campaign?'Nivel '+s.campaign.level:'Modo libre';
+ $('tutorial-walk').hidden=mode==='practice';$('tutorial-lab').hidden=mode!=='practice';if(mode==='practice'){renderPractice();return}
+ const list=steps();if(!list.length)return;index=Math.min(index,list.length-1);const step=list[index],ok=gatePassed(step,s,events);
+ $('tutorial-counter').textContent=(mode==='intro'?'INTRODUCCIÓN':'GUÍA DE MISIÓN')+' · '+(index+1)+' de '+list.length;
+ $('tutorial-meter').max=list.length;$('tutorial-meter').value=index+1;$('tutorial-step-title').textContent=step.title;$('tutorial-step-body').textContent=step.body;
+ $('tutorial-hint').hidden=!step.hint;$('tutorial-hint-text').textContent=step.hint;
+ $('tutorial-action').hidden=!step.action;$('tutorial-action').textContent=step.action||'';$('tutorial-back').disabled=index===0;
+ $('tutorial-next').disabled=!ok;$('tutorial-next').textContent=index===list.length-1?'Finalizar guía':'Siguiente →';
+ $('tutorial-status').textContent=step.gate?(ok?'✓ Acción verificada. Puedes continuar.':'Realiza la acción indicada para continuar.'):'Lee la explicación y continúa cuando estés listo.';
+ $('tutorial-status').dataset.ok=String(ok);
+ }
+ function renderPractice(){const p=PRACTICE[lessonIndex];$('tutorial-counter').textContent='PRÁCTICA · '+practiceDone.size+'/'+PRACTICE.length+' completadas';$('tutorial-meter').max=PRACTICE.length;$('tutorial-meter').value=practiceDone.size;
+ $('practice-select').value=String(lessonIndex);$('practice-title').textContent=p.title;$('practice-explain').textContent=p.explain;$('practice-example').textContent=p.example;$('practice-prompt').textContent=p.prompt;
+ $('practice-data').replaceChildren(...Object.entries(p.cells).map(([ref,v])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=ref;d.append(b,document.createTextNode(String(v)));return d}));
+ const input=$('practice-input');if(input.value!==(drafts[p.id]||''))input.value=drafts[p.id]||'';$('practice-hint-text').textContent=p.hint;$('practice-solution-text').textContent=p.solution;
+ $('practice-back').disabled=lessonIndex===0;$('practice-next').disabled=!practiceDone.has(p.id);$('practice-next').textContent=lessonIndex===PRACTICE.length-1?'Volver a la introducción':'Siguiente práctica →';
+ $('practice-status').textContent=practiceResult?.error?'Revisa: '+practiceResult.error:practiceResult?.ok?'✓ Fórmula correcta: '+practiceResult.value+'. También funciona con otros datos.':practiceResult?'Resultado: '+practiceResult.value+'. Usa la función y referencias solicitadas, no un valor fijo.':practiceDone.has(p.id)?'✓ Práctica completada. Puedes repetirla.':'Escribe tu fórmula y pulsa Comprobar.';
+ $('practice-status').dataset.ok=String(Boolean(practiceResult?.ok||(!practiceResult&&practiceDone.has(p.id))));}
+ function open(next=mode,reset=false){if(!getState())return;leaveFocus();if(mode!==next||reset){if(mode!=='practice')positions[mode]=index;index=reset?0:(positions[next]||0);practiceResult=null;$('tutorial-hint').open=false}mode=next;active=true;panel.hidden=false;$('tutorial-toggle').setAttribute('aria-expanded','true');$('tutorial-toggle').textContent='Academia · abierta';render();panel.scrollIntoView({block:'start'});$('tutorial-close').focus({preventScroll:true})}
+ function close(){active=false;panel.hidden=true;unmark();$('tutorial-toggle').setAttribute('aria-expanded','false');$('tutorial-toggle').textContent='Tutorial guiado';$('tutorial-toggle').focus({preventScroll:true})}
+ function signal(kind){if(kind==='preview'){lastRevision=getState()?.revision??-1;lastTicket=getState()?.ticket||''}events[kind]=true;render()}
+ function action(){const st=steps()[index];if(!st?.target)return;const t=st.target;if(t==='practice'){open('practice');return}if(t==='level'){open('level',true);return}if(t==='customer'){openWorld('customer',0);const el=$('world-dialog');if(!el.hidden){signal('customer');mark(el)}return}if(t==='balance'){showBalance();mark(document.querySelector('.reports'));return}if(t.includes(':')){const [r,cell]=t.split(':');goExcel(r,Number(cell.slice(1))-2);const el=$('cell-'+cell);if(el&&document.activeElement===el){signal('sheet');mark(el)}return}const el=document.querySelector(t);if(!el||el.hidden){if(t==='#close-day')mark($('next-day'));return}mark(el);if(t==='#plan-check')el.click()}
+ $('tutorial-toggle').onclick=()=>open(mode);$('tutorial-close').onclick=close;$('tutorial-return').onclick=()=>open(mode);$('tutorial-intro').onclick=()=>open('intro');$('tutorial-level').onclick=()=>open('level');$('tutorial-practice').onclick=()=>open('practice');$('tutorial-action').onclick=action;
+ $('tutorial-back').onclick=()=>{index=Math.max(0,index-1);unmark();$('tutorial-hint').open=false;render()};$('tutorial-next').onclick=()=>{const list=steps();if(!gatePassed(list[index],getState(),events))return;unmark();if(index===list.length-1){close();return}index++;$('tutorial-hint').open=false;render()};
+ $('practice-input').oninput=()=>{drafts[PRACTICE[lessonIndex].id]=$('practice-input').value;practiceResult=null;renderPractice()};$('practice-check').onclick=()=>{const p=PRACTICE[lessonIndex];practiceResult=checkPractice(p,$('practice-input').value);if(practiceResult.ok){practiceDone.add(p.id);if(p.id==='reference')events.practice=true;persist()}renderPractice()};
+ $('practice-input').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('practice-check').click()}};function changeLesson(n){lessonIndex=n;practiceResult=null;$('practice-hint').open=false;$('practice-solution').open=false;renderPractice();$('practice-input').focus({preventScroll:true})}
+ $('practice-back').onclick=()=>changeLesson(Math.max(0,lessonIndex-1));$('practice-next').onclick=()=>{if(!practiceDone.has(PRACTICE[lessonIndex].id))return;if(lessonIndex===PRACTICE.length-1){open('intro');index=4;render()}else changeLesson(lessonIndex+1)};
+ $('practice-select').replaceChildren(...PRACTICE.map((p,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=p.title;return o}));$('practice-select').onchange=()=>changeLesson(Number($('practice-select').value));
+ 
+ document.addEventListener('click',e=>{if(!active)return;if(e.target.closest('.camera button'))signal('camera');if(e.target.closest('#customer-dock button,.order-bubble')){if(!$('world-dialog').hidden)signal('customer')}});
+ let drag=null;$('scene').addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]});$('scene').addEventListener('pointerup',e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>10)signal('camera');drag=null});$('scene').addEventListener('wheel',()=>{if(active)signal('camera')},{passive:true});
+ return {render,signal,open,close};
+}
