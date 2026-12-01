@@ -1,3 +1,4 @@
+import {skillChecks} from './skills.mjs';
 import {levelFor,criteria,initializeLevel,recordResult,advanceCampaign,ticket} from './campaign.mjs';
 // Deterministic daily economy. All amounts are integer fictional EC coins.
 export const INITIAL=10000, RENT=700, MATERIAL=15, OVERHEAD=300, DELIVERY=2, SHORTAGE=5, OVERORDER=3;
@@ -12,4 +13,4 @@ export function settle(r,expected){if(r.phase!=='open'||r.revision!==expected)th
 export function nextDay(r,expected){if(r.phase!=='closed'||r.revision!==expected)throw Error('Cierra el día actual antes de avanzar.');if(r.cash<0)throw Error('La empresa está insolvente. Abre una partida nueva para volver a intentar.');r.day++;r.phase='open';r.last=null;for(const k of Object.keys(r.roles.Orders)){r.roles.Orders[k]=0;r.raw.Orders[k]='0'}r.versions.Orders++;r.revision++;return r}
 export const freshCampaign=()=>initializeLevel(fresh,1);
 export const advance=(r,expected)=>r.campaign?advanceCampaign(fresh,r,expected):nextDay(r,expected);
-export const snapshot=r=>{const metrics=r.phase==='closed'?r.last:calculate(r);return {...r,metrics,goals:criteria(r,metrics),level:levelFor(r),ticket:ticket(r)}};
+export const snapshot=r=>{const metrics=r.phase==='closed'?r.last:calculate(r);return {...r,metrics,goals:criteria(r,metrics),skills:skillChecks(r,levelFor(r)),level:levelFor(r),ticket:ticket(r)}};
