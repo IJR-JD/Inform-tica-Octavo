@@ -1,3 +1,4 @@
+import {artUrl,artForStep} from './assets/artwork.mjs';
 import {INTRO,PRACTICE,levelSteps,gatePassed,checkPractice} from './tutorial-content.mjs';
 export function createTutorial({getState,goExcel,openWorld,showBalance,leaveFocus}){
  const $=id=>document.getElementById(id),panel=$('tutorial-panel'),events={},practiceDone=new Set(),drafts={};let mode='intro',index=0,lessonIndex=0,active=false,lastTicket='',lastRevision=-1,highlight=null,practiceResult=null;const positions={intro:0,level:0};
@@ -11,7 +12,7 @@ export function createTutorial({getState,goExcel,openWorld,showBalance,leaveFocu
  $('tutorial-walk').hidden=mode==='practice';$('tutorial-lab').hidden=mode!=='practice';if(mode==='practice'){renderPractice();return}
  const list=steps();if(!list.length)return;index=Math.min(index,list.length-1);const step=list[index],ok=gatePassed(step,s,events);
  $('tutorial-counter').textContent=(mode==='intro'?'INTRODUCCIÓN':'GUÍA DE MISIÓN')+' · '+(index+1)+' de '+list.length;
- $('tutorial-meter').max=list.length;$('tutorial-meter').value=index+1;$('tutorial-step-title').textContent=step.title;$('tutorial-step-body').textContent=step.body;
+ $('tutorial-meter').max=list.length;$('tutorial-meter').value=index+1;$('tutorial-art').src=artUrl(artForStep(step.id,s.campaign?.level));$('tutorial-step-title').textContent=step.title;$('tutorial-step-body').textContent=step.body;
  $('tutorial-hint').hidden=!step.hint;$('tutorial-hint-text').textContent=step.hint;
  $('tutorial-action').hidden=!step.action;$('tutorial-action').textContent=step.action||'';$('tutorial-back').disabled=index===0;
  $('tutorial-next').disabled=!ok;$('tutorial-next').textContent=index===list.length-1?'Finalizar guía':'Siguiente →';
@@ -19,7 +20,7 @@ export function createTutorial({getState,goExcel,openWorld,showBalance,leaveFocu
  $('tutorial-status').dataset.ok=String(ok);
  }
  function renderPractice(){const p=PRACTICE[lessonIndex];$('tutorial-counter').textContent='PRÁCTICA · '+practiceDone.size+'/'+PRACTICE.length+' completadas';$('tutorial-meter').max=PRACTICE.length;$('tutorial-meter').value=practiceDone.size;
- $('practice-select').value=String(lessonIndex);$('practice-title').textContent=p.title;$('practice-explain').textContent=p.explain;$('practice-example').textContent=p.example;$('practice-prompt').textContent=p.prompt;
+ $('practice-select').value=String(lessonIndex);$('practice-art').src=artUrl('level-'+(lessonIndex+1));$('practice-title').textContent=p.title;$('practice-explain').textContent=p.explain;$('practice-example').textContent=p.example;$('practice-prompt').textContent=p.prompt;
  $('practice-data').replaceChildren(...Object.entries(p.cells).map(([ref,v])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=ref;d.append(b,document.createTextNode(String(v)));return d}));
  const input=$('practice-input');if(input.value!==(drafts[p.id]||''))input.value=drafts[p.id]||'';$('practice-hint-text').textContent=p.hint;$('practice-solution-text').textContent=p.solution;
  $('practice-back').disabled=lessonIndex===0;$('practice-next').disabled=!practiceDone.has(p.id);$('practice-next').textContent=lessonIndex===PRACTICE.length-1?'Volver a la introducción':'Siguiente práctica →';
