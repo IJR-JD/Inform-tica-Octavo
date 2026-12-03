@@ -1,0 +1,2 @@
+# Local TI8
+From repository root, run `powershell -ExecutionPolicy Bypass -File local/start.ps1`. Requires Python 3, Node.js/npm, tar.exe and internet for first dependency setup. Opens Edge app window when available (otherwise default browser); not a native installer. Keep console open. Use `-Browser` for normal browser or `-Port 8766` for another port. The institutional Supabase publishable key remains unconfigured until authorized.
