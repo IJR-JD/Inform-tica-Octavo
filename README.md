@@ -34,3 +34,6 @@ One active concept at a time, same explanations, examples, videos and interactiv
 
 ### Dedicated Theory and Workshop routes
 All twelve cards now route to a dedicated applied workshop with three challenges. Complementary topics 05–12 have three guided theory concepts each. Existing 01–04 guided theory is preserved. The new workshop state is local and distinct from previous checkpoints; no institutional Supabase writes. Browser tests exercise all 36 solutions and reject incorrect answers.
+
+### Excel point mode and range selection
+The shared excel-selection.js controller is used by guided units 01–04, workshops and the full Excel Sandbox. Click a reference while composing a formula, drag an interval to insert its A1 range, or use Shift+click to select a rectangle. Point mode preserves the active formula editor and existing validation and storage. See tests/excel-selection-qa.mjs for mouse-driven Chromium coverage.

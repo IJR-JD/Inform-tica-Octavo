@@ -255,6 +255,16 @@ function spreadsheet(ex,index){
   save();saveAnswers(index,cells);showProgress();
   feedback.className="live-feedback";feedback.textContent="Hoja reiniciada. Intenta de nuevo.";
  };
+
+ const rangeHint=document.createElement("p");rangeHint.className="ti8-range-hint";rangeHint.textContent="Escribe = y haz clic en una celda para insertar su referencia; arrastra para insertar un rango. Shift + clic selecciona un intervalo.";
+ const rangeState=document.createElement("p");rangeState.className="ti8-range-state";rangeState.setAttribute("aria-live","polite");
+ table.parentElement.before(rangeHint);table.parentElement.after(rangeState);
+ const rangeControl=window.TI8Selection?.attach(table,{
+  getEditor:()=>document.activeElement===editor?editor:document.activeElement===formula&&formulaDirty?formula:null,
+  getSelected:()=>selected,
+  onRange:(r,point)=>{rangeState.textContent=r?(point?"Referencia: ":"Selección: ")+r.ref+(r.count>1?" · "+r.count+" celdas":""):""},
+  onSelectRange:k=>{if(!editor){select(k,false);positions.get(k)?.focus({preventScroll:true})}}
+ });
  updateViews();
  return shell;
 }

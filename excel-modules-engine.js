@@ -202,6 +202,16 @@ function sheet(item,i){
   feedback.className="live-feedback";feedback.textContent="Hoja reiniciada. Comprueba otra vez para continuar.";
  };
  shell.append(head,fx,scroller,result,chartHost,actions,feedback);
+
+ const rangeHint=document.createElement("p");rangeHint.className="ti8-range-hint";rangeHint.textContent="Escribe = y haz clic en una celda para insertar su referencia; arrastra para insertar un rango. Shift + clic selecciona un intervalo.";
+ const rangeState=document.createElement("p");rangeState.className="ti8-range-state";rangeState.setAttribute("aria-live","polite");
+ table.parentElement.before(rangeHint);table.parentElement.after(rangeState);
+ const rangeControl=window.TI8Selection?.attach(table,{
+  getEditor:()=>document.activeElement===editor?editor:document.activeElement===bar&&barDirty?bar:null,
+  getSelected:()=>selected,
+  onRange:(r,point)=>{rangeState.textContent=r?(point?"Referencia: ":"Selección: ")+r.ref+(r.count>1?" · "+r.count+" celdas":""):""},
+  onSelectRange:k=>{if(!editor){focusCell(k,false);map.get(k)?.focus({preventScroll:true})}}
+ });
  visual();
  return shell;
 }

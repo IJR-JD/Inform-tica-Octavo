@@ -1,0 +1,21 @@
+/* Excel-style visual feedback for actual editable ranges. */
+.ti8-range-enabled td[data-cell]{user-select:none;-webkit-user-select:none}
+.ti8-range-enabled td[data-cell] input,.ti8-range-enabled td[data-cell][contenteditable=true]{user-select:text;-webkit-user-select:text}
+.ti8-range-enabled td.ti8-range-cell{background:#e4f1e8!important}
+.ti8-range-enabled td.ti8-reference-cell{background:#e9eefb!important}
+.ti8-range-enabled td.ti8-range-top{border-top:2px solid #26794a!important}
+.ti8-range-enabled td.ti8-range-bottom{border-bottom:2px solid #26794a!important}
+.ti8-range-enabled td.ti8-range-left{border-left:2px solid #26794a!important}
+.ti8-range-enabled td.ti8-range-right{border-right:2px solid #26794a!important}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-top{border-top-color:#385fc4!important}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-bottom{border-bottom-color:#385fc4!important}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-left{border-left-color:#385fc4!important}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-right{border-right-color:#385fc4!important}
+.ti8-range-hint{font-size:.82rem;color:#535c68;line-height:1.5;margin:8px 0}
+.ti8-range-state{font-size:.82rem;color:#245f45;min-height:1.4em;margin:4px 0;font-weight:600}
+.lp-sheet td.ti8-range-cell input,.lp-sheet td.ti8-reference-cell input{background:transparent}
+.lp-workshop-fx{display:grid;grid-template-columns:88px 32px minmax(0,1fr);gap:4px;align-items:center;border:1px solid #c9d0d5;padding:6px;margin:8px 0;background:#f5f6f7}
+.lp-workshop-fx output,.lp-workshop-fx span{font:600 .9rem/1.2 Consolas,monospace;text-align:center}
+.lp-workshop-fx input{width:100%;min-width:0;padding:9px;border:1px solid #b8c0c8;background:#fff;font:inherit}
+
+.lp-sheet.ti8-range-enabled td{user-select:none;-webkit-user-select:none}.lp-sheet.ti8-range-enabled td input{user-select:text;-webkit-user-select:text}
