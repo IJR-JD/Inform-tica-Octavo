@@ -32,6 +32,7 @@ jobs:
           node tests/academic-validation-qa.mjs
           node --check academic/app.js
       - name: Validate PostgreSQL authorization and prerequisites
+        if: always()
         env:
           PGPASSWORD: test_only
         run: |
@@ -41,6 +42,7 @@ jobs:
             psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d ti8qa -f "$f"
           done
       - name: Browser regression with isolated synthetic API
+        if: always()
         run: |
           npm install --no-save --no-package-lock playwright@1.58.2
           npx playwright install --with-deps chromium
