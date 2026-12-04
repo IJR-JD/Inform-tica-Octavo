@@ -28,3 +28,6 @@ Every module has static lesson content generated from its canonical exercise dat
 
 ### Term I capstone workspace
 My First Enterprise now has a responsive guided route, worked examples, evidence per stage, local practice resume/reset, workbook structure review and shared navigation. Existing diagnostic, modules, laboratory and game engines are unchanged. The new review is formative and local-only; institutional Supabase remains unconfigured. Browser smoke tests cover navigation and practice, and on public builds XLSX export/import.
+
+### Focused navigation — Units 01–04
+One active concept at a time, same explanations, examples, videos and interactive sheets. A successful check saves existing progress and advances automatically; errors stay in place. Sidebar and URL fragments allow free review; no-JavaScript fallback remains available. All localStorage keys are unchanged.

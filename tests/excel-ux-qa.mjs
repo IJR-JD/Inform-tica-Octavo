@@ -15,7 +15,9 @@ function check(condition,description){
 function cell(page,lesson,reference){
  return page.locator("#lesson-"+lesson+' td[data-cell="'+reference+'"]');
 }
+async function select(page,i){if(!(await page.locator("#lesson-"+i).isVisible()))await page.locator('#journeyNav a[data-lesson="'+i+'"]').click();}
 async function edit(page,lesson,reference,value){
+ await select(page,lesson);
  const td=cell(page,lesson,reference);
  await td.click();
  const input=td.locator(".live-cell-editor");
@@ -24,13 +26,13 @@ async function edit(page,lesson,reference,value){
  await input.press("Enter");
 }
 async function testFeedback(page,i,expectSuccess=true){
- await page.locator("#lesson-"+i+" .live-check").click();
- const content=await page.locator("#lesson-"+i+" .live-feedback").innerText();
+ await select(page,i);await page.locator("#lesson-"+i+" .live-check").click();
+ const content=await page.locator("#lesson-"+i+" .live-feedback").textContent();
  check(expectSuccess?content.includes("Ejercicio registrado y aprobado"):content.includes("Revisa"),
   "Lesson "+i+": "+(expectSuccess?"correct solution registered":"incorrect solution rejected")+" ("+content.slice(0,100)+")");
 }
 async function unlocked(page,i){
- check(await page.locator("#lesson-"+i).isVisible(),"Lesson "+i+" is unlocked and visible");
+ check(await page.locator("#lesson-"+i).count()===1,"Lesson "+i+" is available");
  const link=page.locator('#journeyNav a[data-lesson="'+i+'"]');
  check((await link.getAttribute("aria-disabled"))==="false","Navigation lesson "+i+" enabled");
 }
@@ -64,7 +66,7 @@ try{
  check((await cell(page,1,"B2").locator(".live-cell-view").innerText())==="VENTAS","Lesson 1 writes VENTAS to actual B2 cell");
  await testFeedback(page,1);
  await unlocked(page,2);await locked(page,3);
- check(await page.locator("#lesson-1 .study-next-link").isVisible(),"Next lesson link remains available");
+ check(await page.locator("#lesson-1 .study-next-link").count()===1,"Next lesson link remains available");
 
  await edit(page,2,"A2","Cuaderno");
  await edit(page,2,"B2","4");
@@ -116,11 +118,11 @@ try{
  await edit(page,3,"B4","=B2+B3");
  await testFeedback(page,3);
  await unlocked(page,4);
- await page.locator("#lesson-3 .live-reset").click();
+ await select(page,3);await page.locator("#lesson-3 .live-reset").click();
  check((await page.locator("#progressLabel").innerText()).includes("6 de 7"),"Reset invalidates only its own completion");
  await locked(page,4);
  await page.setViewportSize({width:390,height:844});
- check(await page.locator("#lesson-1 .live-sheet").isVisible(),"Workbook works at 390px mobile viewport");
+ await select(page,1);check(await page.locator("#lesson-1 .live-sheet").isVisible(),"Workbook works at 390px mobile viewport");
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
  check(overflow<12,"No page-level mobile horizontal overflow ("+overflow+"px)");
  check(errors.length===0,"No uncaught Chromium JavaScript exceptions: "+errors.join(" | "));

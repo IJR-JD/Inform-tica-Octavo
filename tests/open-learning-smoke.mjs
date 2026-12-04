@@ -18,14 +18,26 @@ try{
   await page.locator('html[data-learning-ready="true"]').waitFor({state:"attached",timeout:20000});
   assert.equal(await page.locator("#lockedModule").count(),0);assert.equal(await page.locator(fallback).isVisible(),false);
   assert.match(await page.locator(n===1?"#percent":"#modulePercent").innerText(),/^0%$/);
-  for(let i=1;i<=count;i++){assert.ok(await page.locator(lesson+i).isVisible(),"All lessons visible");assert.ok(await page.locator(lesson+i+" .live-spreadsheet").isVisible(),"All worksheets visible");}
+  const nav=n===1?"#journeyNav a[data-lesson]":"#moduleNav a[data-module-link]";
+  assert.ok(await page.locator(lesson+"1").isVisible());
+  for(let i=1;i<=count;i++){await page.locator(nav).nth(i-1).click();assert.ok(await page.locator(lesson+i).isVisible());assert.ok(await page.locator(lesson+i+" .live-spreadsheet").isVisible());assert.equal(await page.locator(n===1?"#journeyStage>.study-lesson:visible":"#moduleLessons>.study-lesson:visible").count(),1);assert.equal(await page.locator(nav+'[aria-current="step"]').count(),1)}
+  await page.locator(nav).first().click();
+  const first=page.locator(lesson+"1");
+  const ref=["B2","B4","B3","B5"][n-1],answer=["VENTAS","=B2+B3","2","=SUMA(B2:B4)"][n-1];
+  await first.locator(".live-check").click();assert.ok(await first.isVisible(),"Incorrect answer stays in active concept");
+  const cell=first.locator('td[data-cell="'+ref+'"]');await cell.click();await cell.locator("input").fill(answer);await cell.locator("input").press("Enter");
+  await first.locator(".live-check").click();
+  assert.ok(await first.isHidden(),"Approved concept closes");assert.ok(await page.locator(lesson+"2").isVisible(),"Correct answer advances automatically");
+  assert.match(await page.locator(".ti8-pager-notice").innerText(),/aprobado/);
+  await page.reload({waitUntil:"domcontentloaded"});await page.locator(lesson+"2").waitFor();assert.ok(await first.isHidden());
+  await page.locator(nav).last().click();
   assert.equal(await page.locator(".study-video video").count(),count);
-  assert.equal(await page.evaluate(()=>localStorage.getItem("ijr-ti8-excel-practice-v3")),null);
+  if(n!==1)assert.equal(await page.evaluate(()=>localStorage.getItem("ijr-ti8-excel-practice-v3")),null);
   if(n===1){assert.ok(await page.locator("#openPractice").isVisible());await page.locator("#openPractice").click();assert.equal(await page.locator("#steps button:enabled").count(),7)}
   await page.locator(lesson+count).scrollIntoViewIfNeeded();await page.screenshot({path:"qa-public/module-"+n+".png"});
   assert.deepEqual(errors,[]);await context.close();
   const offline=await browser.newContext({javaScriptEnabled:false});const plain=await offline.newPage();await plain.goto(base+path+"?plain="+(release||"local"));assert.ok(await plain.locator(fallback).isVisible());assert.equal(await plain.locator(fallback+" .ti8-static-lesson").count(),count);await offline.close();
-  console.log("PASS module "+n+": "+count+" open lessons and worksheets, no prerequisites, static fallback");
+  console.log("PASS module "+n+": "+count+" accessible lessons, single-concept view, auto progression, static fallback");
  }
  await testCapstone(browser,base,release);
 }finally{await browser.close()}

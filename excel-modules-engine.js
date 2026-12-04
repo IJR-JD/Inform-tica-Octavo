@@ -18,7 +18,7 @@ const node=(tag,className,value)=>{
 const key="ijr-ti8-module-"+moduleNo+"-progress-v1";
 const dataKey="ijr-ti8-module-"+moduleNo+"-cells-v1";
 function loadJson(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v??fallback}catch{return fallback}}
-let progress=loadJson(key,Array(count).fill(false));
+let progress=loadJson(key,Array(count).fill(false)),pager;
 if(!Array.isArray(progress)||progress.length!==count)progress=Array(count).fill(false);
 progress=progress.map(v=>v===true);
 // Independent exercises: preserve all individually verified records.
@@ -42,7 +42,7 @@ function sync(){
   a.classList.remove("is-locked");a.classList.toggle("is-done",progress[i]);a.setAttribute("aria-disabled","false");a.href="#module-step-"+(i+1);a.tabIndex=0;
   a.querySelector(".module-state").textContent=progress[i]?"✓":"↗";
  });
- document.querySelectorAll(".module-lesson").forEach(x=>{x.hidden=false;const next=x.querySelector(".module-next");if(next)next.hidden=false});
+ document.querySelectorAll(".module-lesson").forEach(x=>{const next=x.querySelector(".module-next");if(next)next.hidden=false});
  $("finishModule").hidden=false;
 }
 function evaluate(cells,ref){const r=TI8Excel.evaluate(cells,ref,{cols:5,rows:6});return typeof r.value==="boolean"?(r.value?"VERDADERO":"FALSO"):r.value}
@@ -190,6 +190,7 @@ function sheet(item,i){
   progress[i]=true;cache[i]={...cells};save();sync();
   feedback.className="live-feedback live-feedback-success";
   feedback.textContent="✓ Ejercicio registrado y aprobado. "+(progress.every(Boolean)?"Has completado el módulo.":"Puedes practicar cualquier concepto.");
+  pager?.approved(i);
  };
  reset.onclick=()=>{
   if(editor)detachEditor();
@@ -254,8 +255,9 @@ function render(){
  $("finishModule").href=moduleNo===4?"../":"../unidad-0"+(moduleNo+1)+"-excel/";
  $("finishModule").textContent=moduleNo===4?"Volver al Learning Hub":"Continuar al módulo "+(moduleNo+1)+" →";
  sync();
+ pager=window.TI8LessonPager({host:container,nav,progress:()=>progress,finishHref:$("finishModule").href,finishLabel:$("finishModule").textContent});
  $("moduleFallback").hidden=true;
  document.documentElement.dataset.learningReady="true";
 }
-try{if(!window.TI8Excel)throw Error("Motor de cálculo no disponible");render()}catch(error){console.error("TI8 interactive module:",error);$("moduleLessons").replaceChildren();$("moduleNav").replaceChildren();$("moduleFallback").hidden=false;$("moduleFeedback").textContent="No se pudo iniciar la hoja interactiva. Puedes consultar todo el material y los ejercicios aquí."; }
+try{if(!window.TI8Excel)throw Error("Motor de cálculo no disponible");render()}catch(error){console.error("TI8 interactive module:",error);$("moduleLessons").replaceChildren();$("moduleNav").replaceChildren();document.querySelector(".ti8-pager")?.remove();$("moduleFallback").hidden=false;$("moduleFeedback").textContent="No se pudo iniciar la hoja interactiva. Puedes consultar todo el material y los ejercicios aquí."; }
 })();

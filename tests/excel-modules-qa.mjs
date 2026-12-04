@@ -10,7 +10,9 @@ let tests=0;
 const ok=(value,label)=>{assert.ok(value,label);tests++;console.log("PASS:",label)};
 const root=(n)=>ORIGIN+"/unidad-0"+n+"-excel/";
 const td=(p,i,ref)=>p.locator("#module-step-"+i+' td[data-cell="'+ref+'"]');
+async function select(p,i){if(!(await p.locator("#module-step-"+i).isVisible()))await p.locator('#moduleNav [data-module-link="'+i+'"]').click();}
 async function edit(p,i,ref,value){
+ await select(p,i);
  const c=td(p,i,ref);
  await c.click();
  const input=c.locator("input.live-cell-editor");
@@ -22,17 +24,17 @@ async function value(p,i,ref){
  return (await td(p,i,ref).locator(".live-cell-view").innerText()).trim();
 }
 async function verify(p,i,shouldPass=true){
- await p.locator("#module-step-"+i+" .live-check").click();
- const text=await p.locator("#module-step-"+i+" .live-feedback").innerText();
+ await select(p,i);await p.locator("#module-step-"+i+" .live-check").click();
+ const text=await p.locator("#module-step-"+i+" .live-feedback").textContent();
  ok(shouldPass?text.includes("registrado y aprobado"):text.includes("Revisa"),"Exercise "+i+": "+(shouldPass?"accepted":"rejected")+" "+text.slice(0,90));
 }
 async function lock(p,i){
- ok(await p.locator("#module-step-"+i).isVisible(),"Exercise "+i+" remains available");
+ ok(await p.locator("#module-step-"+i).count()===1,"Exercise "+i+" remains available");
  const nav=p.locator('#moduleNav [data-module-link="'+i+'"]');
  ok(await nav.getAttribute("href")==="#module-step-"+i,"Direct link to exercise "+i);
 }
 async function visible(p,i){
- ok(await p.locator("#module-step-"+i).isVisible(),"Exercise "+i+" accessible");
+ await select(p,i);ok(await p.locator("#module-step-"+i).isVisible(),"Exercise "+i+" accessible");
 }
 async function launch(p,n){
  const r=await p.goto(root(n),{waitUntil:"domcontentloaded"});

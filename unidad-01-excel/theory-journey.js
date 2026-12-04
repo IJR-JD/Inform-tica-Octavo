@@ -23,7 +23,7 @@ const make=(tag,cls,text)=>{
  if(text!==undefined)node.textContent=text;
  return node;
 };
-let progress=Array(7).fill(false);
+let progress=Array(7).fill(false),pager;
 try{
  const parsed=JSON.parse(localStorage.getItem(KEY)||"null");
  if(Array.isArray(parsed)&&parsed.length===7)progress=parsed.map(v=>v===true);
@@ -54,7 +54,7 @@ function showProgress(){
   a.classList.toggle("is-done",progress[i]);a.classList.remove("is-locked");a.setAttribute("aria-disabled","false");a.tabIndex=0;a.href="#lesson-"+(i+1);a.title="Abrir concepto "+(i+1);
   const state=a.querySelector(".journey-status");if(state)state.textContent=progress[i]?"✓":"↗";
  });
- for(let i=0;i<7;i++){const section=$("lesson-"+(i+1));if(!section)continue;section.hidden=false;const next=section.querySelector(".study-next-link");if(next){next.hidden=false;next.setAttribute("aria-disabled","false");next.tabIndex=0}}
+ for(let i=0;i<7;i++){const section=$("lesson-"+(i+1));if(!section)continue;const next=section.querySelector(".study-next-link");if(next){next.hidden=false;next.setAttribute("aria-disabled","false");next.tabIndex=0}}
  const button=$("openPractice");if(button){button.hidden=false;button.disabled=false}
 }
 function cellValue(cells,k){const r=TI8Excel.evaluate(cells,k,{cols:5,rows:6});return typeof r.value==="boolean"?(r.value?"VERDADERO":"FALSO"):r.value}
@@ -242,6 +242,7 @@ function spreadsheet(ex,index){
   feedback.textContent="✓ Ejercicio registrado y aprobado. "+ex.worked+(progress.every(Boolean)?" ¡Completaste los siete conceptos!":" Puedes practicar cualquier concepto.");
   const next=document.getElementById("lesson-"+(index+2));
   if(next)next.querySelector(".live-sheet")?.classList.add("live-next-available");
+  pager?.approved(index);
  }
  check.onclick=verify;
  reset.onclick=()=>{
@@ -328,8 +329,8 @@ function assembleLesson(i){
 try{
  if(!window.TI8Excel)throw Error("Motor de cálculo no disponible");
  const lessons=document.createDocumentFragment();for(let i=0;i<7;i++)lessons.append(assembleLesson(i));
- buildNav();host.replaceChildren(lessons);showProgress();$("unit1Fallback").hidden=true;document.documentElement.dataset.learningReady="true";
-}catch(error){console.error("TI8 interactive unit 1:",error);host.replaceChildren();nav.replaceChildren();$("unit1Fallback").hidden=false;return;}
+ buildNav();host.replaceChildren(lessons);showProgress();pager=window.TI8LessonPager({host,nav,progress:()=>progress,finishHref:"../unidad-02-excel/",finishLabel:"Continuar a Unidad 02 · Fórmulas →"});$("unit1Fallback").hidden=true;document.documentElement.dataset.learningReady="true";
+}catch(error){console.error("TI8 interactive unit 1:",error);host.replaceChildren();nav.replaceChildren();document.querySelector(".ti8-pager")?.remove();$("unit1Fallback").hidden=false;return;}
 $("openPractice").hidden=false;
 $("openPractice").textContent="Abrir laboratorio final de 7 retos →";
 $("openPractice").onclick=()=>{
