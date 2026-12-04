@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {testCapstone} from "./capstone-browser-qa.mjs";
 import {chromium} from "playwright";
 import {mkdir} from "node:fs/promises";
 const base=(process.env.TI8_BASE||"http://127.0.0.1:8765/").replace(/\/?$/,"/");
@@ -26,4 +27,5 @@ try{
   const offline=await browser.newContext({javaScriptEnabled:false});const plain=await offline.newPage();await plain.goto(base+path+"?plain="+(release||"local"));assert.ok(await plain.locator(fallback).isVisible());assert.equal(await plain.locator(fallback+" .ti8-static-lesson").count(),count);await offline.close();
   console.log("PASS module "+n+": "+count+" open lessons and worksheets, no prerequisites, static fallback");
  }
+ await testCapstone(browser,base,release);
 }finally{await browser.close()}

@@ -25,3 +25,6 @@ Every lesson, video, figure, worksheet and optional final lab in modules 01–04
 
 ### Open learning release verification
 Every module has static lesson content generated from its canonical exercise data, including theory, videos, seed tables and instructions. The interactive engine replaces it only after successful initialization. GitHub Pages stamps the actual commit in `release.json`, then runs fresh-browser checks against the public URL; a release is not considered fully verified until this job passes. `tests/open-learning-smoke.mjs` also checks the no-JavaScript fallback.
+
+### Term I capstone workspace
+My First Enterprise now has a responsive guided route, worked examples, evidence per stage, local practice resume/reset, workbook structure review and shared navigation. Existing diagnostic, modules, laboratory and game engines are unchanged. The new review is formative and local-only; institutional Supabase remains unconfigured. Browser smoke tests cover navigation and practice, and on public builds XLSX export/import.

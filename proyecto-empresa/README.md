@@ -9,3 +9,6 @@ Login is password-based with provisioned accounts, access token in memory only; 
 node tests/capstone-qa.mjs
 node --check proyecto-empresa/project.mjs
 Manual: open demo, validate identity, reject wrong formula, refresh, verify demo persists, export template, open Excel. Cloud tests pending institutional access. Shared-PC practice reset can be done by clearing site data; do not use demo as an identity.
+
+## Web polish v2
+Responsive eight-stage workspace, example and hint per stage, resume/previous/next, demo reset and local workbook structure review. No upload: the selected workbook is parsed in browser memory. Review checks exact template headings, row counts, product-code links, numerical inputs and formula presence; it is intentionally not a calculation engine, chart inspector or grading service. The parser is capped to 5 MB input and 10,000 data rows. Use trusted student workbooks. Browser regression is part of open-learning-smoke; the public build also checks XLSX export and review. Existing cloud identity and policies are unchanged.
