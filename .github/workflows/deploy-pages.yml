@@ -46,10 +46,14 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Stamp deployed commit
         run: printf '{"commit":"%s"}\n' "$GITHUB_SHA" > release.json
+      - name: Prepare public artifact (exclude backend definitions and QA fixtures)
+        run: |
+          mkdir -p /tmp/ti8-public
+          rsync -a --exclude '/.git/' --exclude '/.github/' --exclude '/supabase/' --exclude '/tests/' ./ /tmp/ti8-public/
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: /tmp/ti8-public
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
