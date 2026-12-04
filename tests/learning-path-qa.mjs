@@ -10,8 +10,9 @@ if(t<=4){
  const nav=page.locator(t===1?"#journeyNav a":"#moduleNav a");
  const tasks=await page.evaluate(t=>t===1?EX.map(x=>({targets:Object.fromEntries(Object.entries(x.check).map(([k,v])=>[k,{value:v,formula:x.mustFormula?.includes(k)?x.formula:undefined}]))})):window.IJRExcelModuleContent[t].items,t);
  assert.equal(tasks.length,n);
+ await page.locator(prefix+n+" .live-check").evaluate(el=>el.click());assert.equal(await nav.last().getAttribute("aria-disabled"),"true");
  for(let i=0;i<n;i++){const lesson=page.locator(prefix+(i+1));assert.ok(await lesson.isVisible());if(i<n-1){assert.ok(await page.locator(".ti8-next").isDisabled());assert.equal(await nav.nth(i+1).getAttribute("aria-disabled"),"true");await page.evaluate(hash=>location.hash=hash,prefix+n);await page.waitForFunction(hash=>location.hash===hash,prefix+(i+1));}
- const targets=Object.entries(tasks[i].targets);for(const [ref,target] of targets){const td=lesson.locator('td[data-cell="'+ref+'"]');await td.click();const input=td.locator("input.live-cell-editor");await input.fill(String(target.formula??target.value??target.result));await input.press("Enter");}
+ await lesson.locator(".live-check").click();assert.ok(await lesson.isVisible(),"Unsolved exercise must stay active");const targets=Object.entries(tasks[i].targets);for(const [ref,target] of targets){const td=lesson.locator('td[data-cell="'+ref+'"]');await td.click();const input=td.locator("input.live-cell-editor");await input.fill(String(target.formula??target.value??target.result));await input.press("Enter");}
  await lesson.locator(".live-check").click();assert.match(await lesson.locator(".live-feedback").textContent(),/registrado y aprobado/,"Guided exercise "+t+"/"+(i+1));}
  assert.ok(await page.locator(".ti8-workshop-link").getAttribute("href"));console.log("PASS guided mastery "+t+" · "+n+" exercises");
 }else{

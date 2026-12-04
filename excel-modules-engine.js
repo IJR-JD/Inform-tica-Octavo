@@ -168,6 +168,7 @@ function sheet(item,i){
   chartHost.append(title,svg);
  }
  check.onclick=()=>{
+  if(!pager?.canCheck(i))return;
   if(editor){const value=editor.value;detachEditor();commit(value)}
   const faults=[];
   for(const [ref,target] of Object.entries(item.targets)){

@@ -215,6 +215,7 @@ function spreadsheet(ex,index){
  });
  formula.addEventListener("blur",()=>{if(formulaDirty)formulaCommit()});
  function verify(){
+  if(!pager?.canCheck(index))return;
   if(editor){const val=editor.value;closeEditor();commit(val);}
   const missing=[];
   for(const [key,expected] of Object.entries(ex.check)){

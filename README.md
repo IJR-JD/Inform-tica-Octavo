@@ -40,3 +40,5 @@ The shared excel-selection.js controller is used by guided units 01–04, worksh
 
 ### Mastery learning (Theory and Workshop)
 Each module is independently assignable; within it the first unapproved concept is the last unlocked concept. Correct answers unlock the next; navigation/hash cannot skip gaps. Editing or resetting a verified answer locks dependent steps without erasing later work. Workshops require all theory checks. Modules 05–12 have 24 specific theory checks under `theoryMastery`; old read-only flags remain stored but do not count. Next-module CTA requires the workshop. Local pedagogical control is not server-side grading or tamper-proof authorization. Browser QA solves 46 theory exercises and all 36 workshops with actual inputs.
+
+Mastery navigation hardening: hidden guided exercise handlers reject inactive concepts; workshop approval rechecks Theory prerequisites; stale restored workshop pages reload. Modules remain independently selectable from the hub, but each module requires sequential Theory then Workshop. Local progress is not authoritative grading.

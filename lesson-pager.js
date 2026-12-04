@@ -35,7 +35,7 @@ window.TI8LessonPager=function({host,nav,progress,finishHref,finishLabel}){
  function restore(){const i=fromHash();if(valid(i)&&(!mastery.allowed(progress(),i)||i!==active))go(i,{historyMode:"none"});else if(i<0&&!location.hash)go(firstPending(),{historyMode:"none"})}
  window.addEventListener("popstate",restore);window.addEventListener("hashchange",restore);
  const initial=fromHash();go(valid(initial)?initial:firstPending(),{move:false,historyMode:"replace"});
- return {refresh,approved(i){refresh();if(i!==active)return;const title=lessons[i].querySelector("h2")?.textContent||"Concepto "+(i+1);
+ return {refresh,canCheck(i){return i===active&&mastery.allowed(progress(),i)},approved(i){refresh();if(i!==active)return;const title=lessons[i].querySelector("h2")?.textContent||"Concepto "+(i+1);
   if(progress().every(Boolean)&&i===count-1){notice.textContent="✓ "+title+" aprobado. Completaste todos los conceptos. Puedes repasar o continuar.";notice.hidden=false;return}
   go(i<count-1?i+1:firstPending(),{message:"✓ "+title+" aprobado. Tu avance se guardó. Continúa con este concepto."});
  }};
