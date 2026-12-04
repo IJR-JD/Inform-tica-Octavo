@@ -4,7 +4,23 @@ function sheet(item,cells,core=globalThis.TI8Excel){const failures=[];for(const 
 function choice(item,input){return Number.isInteger(input)&&input===item.answer?[]:["Revisa la teoría y compara las alternativas."]}
 function parse(code){const template=document.createElement("template");template.innerHTML=code;return template.content}
 function styles(root){const rules=[];for(const el of root.querySelectorAll("style")){try{const sheet=new CSSStyleSheet();sheet.replaceSync(el.textContent);for(const r of sheet.cssRules)if(r.type===1)rules.push(r)}catch{}}return rules}
-function cssValue(rules,selector,property){const matching=rules.filter(r=>r.selectorText.split(",").map(x=>x.trim()).includes(selector));return matching.map(r=>r.style.getPropertyValue(property).trim()).filter(Boolean).at(-1)||""}
+function cssValue(rules,selector,property){
+ const matching=rules.filter(r=>r.selectorText.split(",").map(x=>x.trim()).includes(selector));let value="",important=false;
+ for(const r of matching){
+  const style=r.style;
+  for(let i=0;i<style.length;i++){
+   const name=style[i],raw=style.getPropertyValue(name).trim();let candidate=null;
+   if(name===property)candidate=raw;
+   else if(property==="padding-top"&&name==="padding")candidate=raw.split(/\s+/)[0]||"";
+   else if(property==="border-top-style"&&["border","border-top","border-style"].includes(name)){
+    const words=raw.split(/\s+/),styleWords=["none","hidden","dotted","dashed","solid","double","groove","ridge","inset","outset"];
+    candidate=name==="border-style"?words[0]||"":words.find(x=>styleWords.includes(x.toLowerCase()))||"none";
+   }
+   if(candidate===null)continue;const priority=style.getPropertyPriority(name)==="important";if(!important||priority){value=candidate;important=priority}
+  }
+ }
+ return value;
+}
 function criterion(value,expected){if(expected==="nonempty")return !!value;if(expected==="min24"||expected==="min12")return /^\d+(\.\d+)?px$/.test(value)&&parseFloat(value)>=(expected==="min24"?24:12);if(expected==="range600900")return /^\d+(\.\d+)?px$/.test(value)&&parseFloat(value)>=600&&parseFloat(value)<=900;return value===expected}
 function code(item,source){if(typeof source!=="string"||source.length>16000)return["Código demasiado largo."];const root=parse(source),rules=styles(root);const problems=[];if(root.querySelector("script,iframe,object,embed,link,meta,form,img")||[...root.querySelectorAll("*")].some(el=>[...el.attributes].some(a=>/^on/i.test(a.name))))problems.push("El laboratorio admite únicamente HTML y CSS básicos sin scripts ni recursos externos.");for(const [type,selector,a,b] of item.checks){const nodes=[...root.querySelectorAll(selector)];let ok=false;
 if(type==="count")ok=nodes.length===a;

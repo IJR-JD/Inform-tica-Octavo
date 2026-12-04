@@ -29,6 +29,7 @@ jobs:
       - name: Validate reference and invalid solutions
         run: |
           npm install --no-save --no-package-lock linkedom@0.18.12 cssom@0.5.0
+          node tests/academic-contract-qa.mjs
           node tests/academic-validation-qa.mjs
           node --check academic/app.js
       - name: Validate PostgreSQL authorization and prerequisites
