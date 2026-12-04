@@ -10,3 +10,5 @@ assert.equal(translate("=B$2+$C3",1,1),"=C$2+$C4");
 assert.equal(translate('=SI(A1>0;"A1";B2)',1,0),'=SI(A2>0;"A1";B3)');
 assert.equal(translate("=1E2+A1",1,0),"=1E2+A2");
 console.log("PASS "+(cases.length+4)+" Excel core cases");
+for(const [a,b,expected] of [["=B2*C2","=C2*B2",true],["=B2+B3","= (B3 + B2)",true],["=SUMA(B2:B4)","=SUM(B2:B4)",true],["=B2-B3","=B3-B2",false],["=B2/C2","=C2/B2",false],["=B2*$E$1","=B2*E1",false],["=SUMA(B2:B4)","=B2+B3+B4",false],["=B2*C2","=28000",false],["=B2*C2","=B2*C3",false],["=CONTAR.SI(B2:B6;\">=20\")","=COUNTIF(B2:B6;\">=20\")",true],["=CONTAR.SI(B2:B6;\">=20\")","=CONTAR.SI(B2:B6;\">20\")",false],["=B2*C2","=B2*",false],["=B2*C2","=B2*C2+0",false]])assert.equal(globalThis.TI8Excel.formulaEquivalent(a,b),expected,a+' versus '+b);
+console.log('PASS 13 semantic formula equivalence cases');

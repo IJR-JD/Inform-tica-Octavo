@@ -175,8 +175,7 @@ function sheet(item,i){
    const input=String(cells[ref]||"").trim(),v=evaluate(cells,ref);
    if(!input){faults.push(ref+": falta completar");continue}
    if(target.formula){
-    const canonical=x=>String(x).toUpperCase().replace(/\s+/g,"").replace(/^=SUM\(/,"=SUMA(");
-    if(canonical(input)!==canonical(target.formula)){faults.push(ref+": revisa la fórmula ("+target.formula+")");continue}
+    if(!window.TI8Excel.formulaEquivalent(input,target.formula)){faults.push(ref+": revisa la fórmula ("+target.formula+")");continue}
    }
    const ok=typeof target.result==="number"?typeof v==="number"&&Math.abs(v-target.result)<1e-9:
     typeof target.value==="number"?typeof v==="number"&&Math.abs(v-target.value)<1e-9:

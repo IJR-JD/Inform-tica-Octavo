@@ -224,9 +224,7 @@ function spreadsheet(ex,index){
    if(!raw){missing.push("Completa "+key);continue;}
    if(ex.mustFormula?.includes(key)){
     if(!raw.startsWith("=")){missing.push(key+": debes escribir una fórmula que comience por =");continue;}
-    const canonical=raw.replace(/\s+/g,"").toUpperCase().replace(/^=SUM\(/,"=SUMA(");
-    const required=String(ex.formula||"").replace(/\s+/g,"").toUpperCase();
-    if(canonical!==required){missing.push(key+": usa las referencias y el operador solicitados ("+ex.formula+")");continue;}
+    if(!window.TI8Excel.formulaEquivalent(raw,ex.formula)){missing.push(key+": usa las referencias y el operador solicitados ("+ex.formula+")");continue;}
    }
    const target=typeof expected==="number"&&ex.mustFormula?.includes(key)&&ex.formula?
     cellValue({...cells,[key]:ex.formula},key):expected;
