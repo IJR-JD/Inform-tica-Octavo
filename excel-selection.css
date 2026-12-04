@@ -3,14 +3,14 @@
 .ti8-range-enabled td[data-cell] input,.ti8-range-enabled td[data-cell][contenteditable=true]{user-select:text;-webkit-user-select:text}
 .ti8-range-enabled td.ti8-range-cell{background:#e4f1e8!important}
 .ti8-range-enabled td.ti8-reference-cell{background:#e9eefb!important}
-.ti8-range-enabled td.ti8-range-top{border-top:2px solid #26794a!important}
-.ti8-range-enabled td.ti8-range-bottom{border-bottom:2px solid #26794a!important}
-.ti8-range-enabled td.ti8-range-left{border-left:2px solid #26794a!important}
-.ti8-range-enabled td.ti8-range-right{border-right:2px solid #26794a!important}
-.ti8-range-enabled td.ti8-reference-cell.ti8-range-top{border-top-color:#385fc4!important}
-.ti8-range-enabled td.ti8-reference-cell.ti8-range-bottom{border-bottom-color:#385fc4!important}
-.ti8-range-enabled td.ti8-reference-cell.ti8-range-left{border-left-color:#385fc4!important}
-.ti8-range-enabled td.ti8-reference-cell.ti8-range-right{border-right-color:#385fc4!important}
+.ti8-range-enabled td.ti8-range-top{--ti8-top:#26794a}
+.ti8-range-enabled td.ti8-range-bottom{--ti8-bottom:#26794a}
+.ti8-range-enabled td.ti8-range-left{--ti8-left:#26794a}
+.ti8-range-enabled td.ti8-range-right{--ti8-right:#26794a}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-top{--ti8-top:#385fc4}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-bottom{--ti8-bottom:#385fc4}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-left{--ti8-left:#385fc4}
+.ti8-range-enabled td.ti8-reference-cell.ti8-range-right{--ti8-right:#385fc4}
 .ti8-range-hint{font-size:.82rem;color:#535c68;line-height:1.5;margin:8px 0}
 .ti8-range-state{font-size:.82rem;color:#245f45;min-height:1.4em;margin:4px 0;font-weight:600}
 .lp-sheet td.ti8-range-cell input,.lp-sheet td.ti8-reference-cell input{background:transparent}
@@ -19,3 +19,5 @@
 .lp-workshop-fx input{width:100%;min-width:0;padding:9px;border:1px solid #b8c0c8;background:#fff;font:inherit}
 
 .lp-sheet.ti8-range-enabled td{user-select:none;-webkit-user-select:none}.lp-sheet.ti8-range-enabled td input{user-select:text;-webkit-user-select:text}
+
+.ti8-range-enabled td.ti8-range-cell,.ti8-range-enabled td.ti8-reference-cell{box-shadow:inset 0 2px 0 var(--ti8-top,transparent),inset 0 -2px 0 var(--ti8-bottom,transparent),inset 2px 0 0 var(--ti8-left,transparent),inset -2px 0 0 var(--ti8-right,transparent)!important}
