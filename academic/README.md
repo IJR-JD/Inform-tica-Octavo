@@ -13,3 +13,6 @@ Academic workspace uses the same 82 tasks and shared formula/preview/selection e
 
 ## Tests and limitations
 The synthetic CI validates the real server validator, runs the migration against an ephemeral PostgreSQL service with synthetic Auth roles and fixtures, and exercises the UI in Chromium against a mocked API. A mock cannot certify Supabase Auth, CORS, deployment, web/local live sync, or actual school attendance. The institutional workspace is a separate authenticated route using the same exercise catalog and shared engines; it does not convert legacy practice progress or replace the original rich media pages. Diagnostic and capstone still require separate institutional integration.
+
+## Exercise integrity
+Academic sheet mode locks all non-target cells, including original inputs and unused cells. The server rejects any submitted modification outside the task target references. This is intentionally stricter than free practice: it preserves the given dataset and tests only the required skill. Public practice remains unchanged.
