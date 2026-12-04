@@ -40,3 +40,10 @@ jobs:
           for f in tests/academic-db-bootstrap.sql supabase/migrations/001_ti8_academic_foundation.sql supabase/migrations/003_ti8_verified_academic.sql tests/academic-db-qa.sql; do
             psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d ti8qa -f "$f"
           done
+      - name: Browser regression with isolated synthetic API
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/ti8-academic-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/academic/ >/dev/null && break; sleep 1; done
+          node tests/academic-browser-qa.mjs
