@@ -12,6 +12,8 @@ on:
       - 'unidad-04-excel/**'
       - 'excel-modules-*.js'
       - 'excel-core.js'
+      - 'proyecto-empresa/**'
+      - 'tests/capstone-*.mjs'
       - 'excel-selection.*'
       - 'tests/excel-selection-qa.mjs'
       - 'tests/excel-core-qa.mjs'
@@ -68,6 +70,7 @@ jobs:
       - name: Verify user behavior in headless Chromium
         run: |
           node tests/excel-core-qa.mjs
+          node tests/capstone-quality-qa.mjs
           node tests/learning-path-qa.mjs
           node tests/excel-selection-qa.mjs
           node tests/open-learning-smoke.mjs

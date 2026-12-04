@@ -1,3 +1,4 @@
+import "../excel-core.js";
 import {sheets,normalize} from "./curriculum.mjs";
 const present=c=>!!c&&(typeof c.f==="string"&&c.f.length>0||(c.v!==undefined&&c.v!==null&&String(c.v).trim()!==""));
 const num=c=>!!c&&typeof c.v==="number"&&Number.isFinite(c.v);
@@ -15,3 +16,27 @@ const ex=ws.Expenses||{},er=rows(ex,["A","B","C","D"]);add("Registro de gastos",
 const f=ws["Financial Report"]||{};add("Informe financiero con fórmulas",["B2","B3","B4","B5","B6"].every(a=>formula(f[a])),"Busca fórmulas de ingresos, costos, gastos, utilidad y margen neto en B2:B6.");
 const d=ws.Dashboard||{};const dr=rows(d,["A","B"]);add("Indicadores del dashboard",dr.length>=3&&dr.filter(r=>formula(d["B"+r])).length>=3,dr.length+" indicadores con datos; se requieren al menos tres fórmulas.");
 return result}
+
+// This supplements (not replaces) structural checks. It does not execute arbitrary Excel formulas.
+export function inspectWorkbookQuality(w){
+ const ws=w?.Sheets||{},out=[],add=(label,pass,detail)=>out.push({label,pass:!!pass,detail});
+ const p=ws.Products||{},inv=ws.Inventory||{},s=ws.Sales||{},ex=ws.Expenses||{},f=ws["Financial Report"]||{};
+ const pr=rows(p,["A","B","C","D","E"]),ir=rows(inv,["A","B","C","D"]),sr=rows(s,["A","B","C","D","E","F"]),er=rows(ex,["A","B","C","D"]);
+ const eq=(c,...forms)=>formula(c)&&forms.some(x=>globalThis.TI8Excel.formulaEquivalent("="+c.f,"="+x,{locale:"en"}));
+ const checkRows=(label,rs,min,check)=>{const bad=rs.filter(r=>!check(r));add(label,rs.length>=min&&!bad.length,(rs.length-bad.length)+"/"+rs.length+" fórmulas compatibles con el modelo"+(bad.length?". Revisa filas "+bad.slice(0,12).join(", "):"")+".")};
+ checkRows("Cálculo del margen unitario",pr,15,r=>eq(p["F"+r],"E"+r+"-D"+r));
+ checkRows("Cálculo de existencias",ir,15,r=>eq(inv["E"+r],"B"+r+"+C"+r+"-D"+r,"B"+r+"+(C"+r+"-D"+r+")"));
+ checkRows("Cálculo de subtotal y total",sr,20,r=>eq(s["G"+r],"C"+r+"*D"+r)&&eq(s["H"+r],"G"+r+"*(1-E"+r+")*(1+F"+r+")","G"+r+"*(1+F"+r+")*(1-E"+r+")","(G"+r+"-G"+r+"*E"+r+")*(1+F"+r+")"));
+ const costs=new Map(pr.map(r=>[normalize(p["A"+r].v),p["D"+r].v])),sold=new Map();
+ let revenue=0,cost=0,expense=0,ok=pr.length>=15&&ir.length>=15&&sr.length>=20&&er.length>0&&costs.size===pr.length;
+ for(const r of sr){const id=normalize(s["B"+r].v),qty=s["C"+r].v,price=s["D"+r].v,d=s["E"+r].v,t=s["F"+r].v,c=costs.get(id);if(![qty,price,d,t,c].every(Number.isFinite)||!Number.isInteger(qty)||qty<=0||price<0||c<0||d<0||d>1||t<0||t>1){ok=false;continue}sold.set(id,(sold.get(id)||0)+qty);revenue+=qty*price*(1-d);cost+=qty*c}
+ for(const r of er){if(!num(ex["D"+r])||ex["D"+r].v<0){ok=false;continue}expense+=ex["D"+r].v}
+ const stock=new Map(ir.map(r=>[normalize(inv["A"+r].v),inv["D"+r].v]));
+ add("Conciliación ventas e inventario",ok&&stock.size===costs.size&&[...costs.keys()].every(k=>Number.isInteger(stock.get(k))&&stock.get(k)>=(sold.get(k)||0)),"Las salidas registradas deben cubrir las unidades vendidas; documenta otras salidas.");
+ const profit=revenue-cost-expense,expected=[revenue,cost,expense,profit,revenue>0?profit/revenue:null],bad=[];
+ expected.forEach((v,i)=>{const k="B"+(i+2),a=f[k];if(v===null||!Number.isFinite(v)||!formula(a)||!num(a)||Math.abs(a.v-v)>(i===4?1e-6:Math.max(.01,Math.abs(v)*1e-9)))bad.push(k)});
+ add("Coherencia de valores financieros guardados",ok&&!bad.length,(bad.length?"Recalcula y guarda en Excel. Revisa "+bad.join(", ")+". ":"Los valores guardados coinciden con ingresos sin IVA, costo vendido, gastos, utilidad y margen. ")+"No certifica las dependencias entre hojas; requieren revisión docente.");
+ const names=Array.isArray(w?.keys)?w.keys:Object.keys(w?.files||{}),charts=new Set(names.filter(x=>/^\/?xl\/charts\/chart[0-9]+\.xml$/i.test(x)).map(x=>x.replace(/^\//,"").toLowerCase()));
+ add("Presencia de tres gráficos",charts.size>=3,charts.size+" componentes de gráfico detectados; sus fuentes de datos, ubicación y diseño requieren revisión docente.");
+ return out;
+}
