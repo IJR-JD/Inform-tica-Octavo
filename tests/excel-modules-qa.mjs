@@ -29,9 +29,9 @@ async function verify(p,i,shouldPass=true){
  ok(shouldPass?text.includes("registrado y aprobado"):text.includes("Revisa"),"Exercise "+i+": "+(shouldPass?"accepted":"rejected")+" "+text.slice(0,90));
 }
 async function lock(p,i){
- ok(await p.locator("#module-step-"+i).count()===1,"Exercise "+i+" remains available");
+ ok(await p.locator("#module-step-"+i).isHidden(),"Exercise "+i+" is hidden");
  const nav=p.locator('#moduleNav [data-module-link="'+i+'"]');
- ok(await nav.getAttribute("href")==="#module-step-"+i,"Direct link to exercise "+i);
+ ok(await nav.getAttribute("aria-disabled")==="true","Exercise "+i+" locked");
 }
 async function visible(p,i){
  await select(p,i);ok(await p.locator("#module-step-"+i).isVisible(),"Exercise "+i+" accessible");
@@ -64,9 +64,7 @@ try{
  await page.goto(ORIGIN+"/");
  for(let i=0;i<4;i++)ok((await page.locator(".hub-topic-card").nth(i).locator(".hub-topic-status").innerText()).includes("AVAILABLE"),"Hub module "+(i+1)+" is available");
  await launch(page,2);
- await edit(page,5,"D4","=B2*C2+B3*C3");await verify(page,5);
- ok(await page.locator("#modulePercent").innerText()==="20%","Exercise 5 verified before exercise 1");
- await page.reload();ok(await page.locator("#modulePercent").innerText()==="20%","Out-of-order approval persists");
+ await page.evaluate(()=>location.hash="#module-step-5");await page.waitForFunction(()=>location.hash==="#module-step-1");await lock(page,5);ok(await page.locator("#modulePercent").innerText()==="0%","Out-of-order hash cannot approve a later concept");
  await page.evaluate(()=>{localStorage.removeItem("ijr-ti8-module-2-progress-v1");localStorage.removeItem("ijr-ti8-module-2-cells-v1");localStorage.setItem("ijr-ti8-excel-practice-v3",JSON.stringify(Array(7).fill(true)))});
  await launch(page,2);
  await verify(page,1,false);
@@ -147,8 +145,9 @@ try{
  await page.locator(".hub-topic-card").first().waitFor();
  for(let index=0;index<4;index++){
   const card=page.locator(".hub-topic-card").nth(index);
-  ok((await card.locator(".hub-topic-status").innerText()).includes("COMPLETED"),"Learning Hub card "+(index+1)+" reflects verified completion");
-  ok((await card.locator(".hub-topic-progress strong").innerText()).includes("100%"),"Learning Hub card "+(index+1)+" shows 100%");
+  ok((await card.locator(".hub-topic-status").innerText()).includes("AVAILABLE"),"Theory alone is not full module completion");
+  ok(await card.locator(".workshop-action").isEnabled(),"Workshop unlocked after theory");
+  ok((await card.locator(".hub-topic-progress strong").innerText())===(index===0?"70%":"63%"),"Hub combines theory and workshop progress");
  }
  await page.locator(".hub-topic-card").nth(3).locator(".theory-action").click();
  ok(page.url().includes("/unidad-04-excel/"),"Hub fourth module card routes to working fourth module");

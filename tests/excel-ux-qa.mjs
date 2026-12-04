@@ -36,7 +36,7 @@ async function unlocked(page,i){
  const link=page.locator('#journeyNav a[data-lesson="'+i+'"]');
  check((await link.getAttribute("aria-disabled"))==="false","Navigation lesson "+i+" enabled");
 }
-async function locked(page,i){await unlocked(page,i)}
+async function locked(page,i){const a=page.locator('#journeyNav a[data-lesson="'+i+'"]');check(await a.getAttribute("aria-disabled")==="true","Lesson "+i+" locked");check(await page.locator("#lesson-"+i).isHidden(),"Locked concept hidden");}
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  page.on("pageerror",e=>errors.push(String(e)));
@@ -47,8 +47,7 @@ try{
  check(await page.locator("#journeyStage .study-video video").count()===7,"Seven Full HD videos retained");
  check(await page.locator("#journeyStage .live-spreadsheet").count()===7,"Seven real editable spreadsheets created");
  check(await page.locator("#practicePhase").isHidden(),"Final lab initially closed");
- check(await page.locator("#openPractice").isVisible(),"Final lab accessible before any approvals");
- await page.locator("#openPractice").click();check(await page.locator("#steps button:enabled").count()===7,"All seven final lab tasks accessible");await page.locator("#restartTheory").click();
+ check(await page.locator("#openPractice").isDisabled(),"Final lab locked before approvals");
  for(let i=2;i<=7;i++)await locked(page,i);
  await unlocked(page,1);
  check(await page.locator("#lesson-1 .study-steps").evaluate(el=>el.open),"Worked examples available without click");
@@ -104,7 +103,7 @@ try{
  check(await page.locator("#openPractice").isVisible(),"Optional final laboratory remains accessible");
  await page.locator("#openPractice").click();
  check(await page.locator("#practicePhase").isVisible(),"Original 7-question lab opens");
- check(await page.locator("#steps button").count()===7,"Legacy lab retains all seven tasks");
+ check(await page.locator("#steps button").count()===7,"Legacy lab retains all seven tasks");check(await page.locator("#steps button:enabled").count()===1,"Optional lab unlocks one challenge initially");
  await page.locator("#restartTheory").click();
  check(await page.locator("#practicePhase").isHidden(),"Return to theory closes lab");
  await page.reload({waitUntil:"domcontentloaded"});
@@ -114,7 +113,7 @@ try{
  await edit(page,3,"B4","=B2-B3");
  check((await page.locator("#progressLabel").innerText()).includes("6 de 7"),"Changing an approved answer revokes only that exercise");
  await locked(page,4);
- check(await page.locator("#openPractice").isVisible(),"Final lab remains accessible after editing");
+ check(await page.locator("#openPractice").isDisabled(),"Final lab locks after editing");
  await edit(page,3,"B4","=B2+B3");
  await testFeedback(page,3);
  await unlocked(page,4);

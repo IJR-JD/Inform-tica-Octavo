@@ -37,3 +37,6 @@ All twelve cards now route to a dedicated applied workshop with three challenges
 
 ### Excel point mode and range selection
 The shared excel-selection.js controller is used by guided units 01–04, workshops and the full Excel Sandbox. Click a reference while composing a formula, drag an interval to insert its A1 range, or use Shift+click to select a rectangle. Point mode preserves the active formula editor and existing validation and storage. See tests/excel-selection-qa.mjs for mouse-driven Chromium coverage.
+
+### Mastery learning (Theory and Workshop)
+Each module is independently assignable; within it the first unapproved concept is the last unlocked concept. Correct answers unlock the next; navigation/hash cannot skip gaps. Editing or resetting a verified answer locks dependent steps without erasing later work. Workshops require all theory checks. Modules 05–12 have 24 specific theory checks under `theoryMastery`; old read-only flags remain stored but do not count. Next-module CTA requires the workshop. Local pedagogical control is not server-side grading or tamper-proof authorization. Browser QA solves 46 theory exercises and all 36 workshops with actual inputs.

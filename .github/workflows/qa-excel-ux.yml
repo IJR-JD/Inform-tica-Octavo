@@ -25,6 +25,7 @@ on:
       - 'tests/diagnostic-qa.mjs'
       - 'learning-path/**'
       - 'lesson-pager.*'
+      - 'mastery.js'
       - 'tests/learning-path-qa.mjs'
       - 'index.html'
       - 'studio-shell.css'
@@ -67,8 +68,8 @@ jobs:
       - name: Verify user behavior in headless Chromium
         run: |
           node tests/excel-core-qa.mjs
-          node tests/excel-selection-qa.mjs
           node tests/learning-path-qa.mjs
+          node tests/excel-selection-qa.mjs
           node tests/open-learning-smoke.mjs
           node tests/excel-functions-browser-qa.mjs
           node tests/excel-ux-qa.mjs
