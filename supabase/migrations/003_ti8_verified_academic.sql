@@ -44,6 +44,8 @@ alter table public.ti8_academic_entries enable row level security;
 revoke all on public.ti8_staff_classes,public.ti8_verified_attempts,public.ti8_verified_mastery,public.ti8_academic_entries from public,anon,authenticated;
 grant select,insert,update on public.ti8_staff_classes,public.ti8_verified_attempts,public.ti8_verified_mastery,public.ti8_academic_entries to service_role;
 grant select on public.ti8_staff,public.ti8_students,public.ti8_class_memberships,public.ti8_classes to service_role;
+-- SELECT FOR UPDATE requires UPDATE privilege; this is server-only, not a client grant.
+grant update on public.ti8_students to service_role;
 -- Foundation tables were documented as read-only for students; explicitly remove default write grants.
 revoke insert,update,delete,truncate,references,trigger on public.ti8_classes,public.ti8_staff,public.ti8_students,public.ti8_class_memberships,public.ti8_lessons,public.ti8_lesson_progress,public.ti8_evaluation_attempts from anon,authenticated;
 -- Only the trusted edge service can call this function. Its p_user comes from Auth getUser, not the browser.

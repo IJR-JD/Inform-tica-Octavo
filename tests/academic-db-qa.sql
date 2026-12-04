@@ -27,4 +27,11 @@ begin
  rejected:=false;begin perform public.ti8_academic_gateway(a,'progress','{"year":2027}');exception when others then rejected:=SQLERRM='Forbidden';end;if not rejected then raise exception 'Disabled account accepted';end if;
  raise notice 'PASS: gateway ACL, prerequisite, wrong answer, idempotency, entry, student/year isolation, teacher scope, disabled account';
 end $$;
+set local role service_role;
+do $begin
+ perform public.ti8_academic_gateway('00000000-0000-4000-8000-000000000002','progress','{"year":2027}');
+ perform public.ti8_academic_gateway('00000000-0000-4000-8000-000000000002','attempt','{"year":2027,"module":1,"stage":"theory","index":0,"passed":true,"source":"local","request_id":"00000000-0000-4000-8000-000000000020"}');
+ raise notice 'PASS actual service-role SQL privileges';
+end $;
+reset role;
 rollback;
