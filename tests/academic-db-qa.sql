@@ -19,11 +19,16 @@ begin
  v:=public.ti8_academic_gateway(a,'progress','{"year":2027}');if jsonb_array_length(v->'progress')<>0 then raise exception 'Wrong attempt changed mastery';end if;
  q:=q||'{"passed":true,"request_id":"00000000-0000-4000-8000-000000000011"}';v:=public.ti8_academic_gateway(a,'attempt',q);if not (v->>'passed')::boolean then raise exception 'Valid attempt failed';end if;
  v:=public.ti8_academic_gateway(a,'attempt',q);if not (v->>'replayed')::boolean then raise exception 'Duplicate not replayed';end if;
+ rejected:=false;begin perform public.ti8_academic_gateway(a,'attempt',q||'{"module":2,"request_id":"00000000-0000-4000-8000-000000000099"}');exception when others then rejected:=SQLERRM='Previous module incomplete';end;if not rejected then raise exception 'Module skip accepted';end if;
  v:=public.ti8_academic_gateway(a,'entry','{"year":2027,"source":"web","request_id":"00000000-0000-4000-8000-000000000012"}');if v->>'last_entry' is null then raise exception 'Missing entry timestamp';end if;
  v:=public.ti8_academic_gateway(b,'progress','{"year":2027}');if jsonb_array_length(v->'progress')<>0 then raise exception 'Cross student leak';end if;
  v:=public.ti8_academic_gateway(a,'progress','{"year":2028}');if jsonb_array_length(v->'progress')<>0 then raise exception 'Cross year leak';end if;
  v:=public.ti8_academic_gateway(t,'dashboard','{"year":2027}');if jsonb_array_length(v->'rows')<>1 or v->'rows'->0->>'student_code'<>'TEST_A' then raise exception 'Teacher scope incorrect';end if;
  rejected:=false;begin perform public.ti8_academic_gateway(a,'dashboard','{"year":2027}');exception when others then rejected:=SQLERRM='Forbidden';end;if not rejected then raise exception 'Student dashboard access';end if;
+ for j in 1..6 loop perform public.ti8_academic_gateway(a,'attempt',q||jsonb_build_object('index',j,'request_id',gen_random_uuid()));end loop;
+ for j in 0..2 loop perform public.ti8_academic_gateway(a,'attempt',q||jsonb_build_object('stage','workshop','index',j,'request_id',gen_random_uuid()));end loop;
+ v:=public.ti8_academic_gateway(a,'attempt',q||jsonb_build_object('module',2,'index',0,'request_id',gen_random_uuid()));if not (v->>'passed')::boolean then raise exception 'Next module not unlocked';end if;
+ raise notice 'PASS full module prerequisite and unlock';
  update public.ti8_students set account_status='disabled' where auth_user_id=a;
  rejected:=false;begin perform public.ti8_academic_gateway(a,'progress','{"year":2027}');exception when others then rejected:=SQLERRM='Forbidden';end;if not rejected then raise exception 'Disabled account accepted';end if;
  raise notice 'PASS: gateway ACL, prerequisite, wrong answer, idempotency, entry, student/year isolation, teacher scope, disabled account';

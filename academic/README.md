@@ -16,3 +16,6 @@ The synthetic CI validates the real server validator, runs the migration against
 
 ## Exercise integrity
 Academic sheet mode locks all non-target cells, including original inputs and unused cells. The server rejects any submitted modification outside the task target references. This is intentionally stricter than free practice: it preserves the given dataset and tests only the required skill. Public practice remains unchanged.
+
+## Ordered curriculum
+Institutional mode enforces all previous modules as well as Theory and Workshop prerequisites at the SQL gateway and frontend. It resumes the first incomplete module. It reuses original media, explanations, vocabulary and procedures; public practice remains available without academic credit. A successful attempt is durable evidence, not revoked by subsequent review. Live authentication remains disabled pending authorized project access.

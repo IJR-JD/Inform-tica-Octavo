@@ -97,6 +97,7 @@ begin
      if found_attempt.module<>m or found_attempt.stage<>st or found_attempt.item<>i then raise exception 'Request conflict'; end if;
      return jsonb_build_object('passed',found_attempt.passed,'replayed',true);
    end if;
+   if m>1 and exists(select 1 from generate_series(1,m-1) as prev(module_no) where (select count(*) from public.ti8_verified_mastery v where v.student_id=s.id and v.academic_year=y and v.module=prev.module_no and v.stage='theory')<>(case when prev.module_no=1 then 7 when prev.module_no<=4 then 5 else 3 end) or (select count(*) from public.ti8_verified_mastery v where v.student_id=s.id and v.academic_year=y and v.module=prev.module_no and v.stage='workshop')<>3) then raise exception 'Previous module incomplete'; end if;
    if st='workshop' and (select count(*) from public.ti8_verified_mastery where student_id=s.id and academic_year=y and module=m and stage='theory')<>n then raise exception 'Theory incomplete'; end if;
    if (select count(*) from public.ti8_verified_mastery where student_id=s.id and academic_year=y and module=m and stage=st and item<i)<>i then raise exception 'Prerequisite incomplete'; end if;
    if (select count(*) from public.ti8_verified_attempts where student_id=s.id and academic_year=y and attempted_at>now()-interval '1 minute')>=30 then raise exception 'Too many attempts'; end if;

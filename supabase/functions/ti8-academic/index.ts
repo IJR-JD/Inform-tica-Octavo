@@ -23,7 +23,7 @@ Deno.serve(async req=>{
   else if(action==="entry"||action==="attempt"){if(!uuid.test(body.request_id)||!["web","local"].includes(body.source))return reply({error:"Invalid request"},400);data={...data,request_id:body.request_id,source:body.source};if(action==="attempt"){const item=catalog.find(x=>x.module===body.module&&x.stage===body.stage&&x.index===body.index);if(!item)return reply({error:"Invalid exercise"},400);data={...data,module:item.module,stage:item.stage,index:item.index,passed:validate(item,body.answer)}}}
   else if(!["profile","progress"].includes(action))return reply({error:"Invalid action"},400);
   const db=await fetch(url+"/rest/v1/rpc/ti8_academic_gateway",{method:"POST",headers:{apikey:secret,Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({p_user:user.id,p_action:action,p_data:data})});
-  if(!db.ok){const e=await db.json().catch(()=>({}));const known=["Forbidden","Theory incomplete","Prerequisite incomplete","Too many attempts","Request conflict"];const msg=known.includes(e.message)?e.message:"Academic request rejected";return reply({error:msg},msg==="Too many attempts"?429:msg==="Forbidden"?403:409)}
+  if(!db.ok){const e=await db.json().catch(()=>({}));const known=["Forbidden","Theory incomplete","Previous module incomplete","Prerequisite incomplete","Too many attempts","Request conflict"];const msg=known.includes(e.message)?e.message:"Academic request rejected";return reply({error:msg},msg==="Too many attempts"?429:msg==="Forbidden"?403:409)}
   return reply(await db.json());
  }catch{return reply({error:"Invalid or unavailable request"},400)}
 });
