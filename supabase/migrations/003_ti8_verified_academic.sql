@@ -44,6 +44,8 @@ alter table public.ti8_academic_entries enable row level security;
 revoke all on public.ti8_staff_classes,public.ti8_verified_attempts,public.ti8_verified_mastery,public.ti8_academic_entries from public,anon,authenticated;
 grant select,insert,update on public.ti8_staff_classes,public.ti8_verified_attempts,public.ti8_verified_mastery,public.ti8_academic_entries to service_role;
 grant select on public.ti8_staff,public.ti8_students,public.ti8_class_memberships,public.ti8_classes to service_role;
+-- Foundation tables were documented as read-only for students; explicitly remove default write grants.
+revoke insert,update,delete,truncate,references,trigger on public.ti8_classes,public.ti8_staff,public.ti8_students,public.ti8_class_memberships,public.ti8_lessons,public.ti8_lesson_progress,public.ti8_evaluation_attempts from anon,authenticated;
 -- Only the trusted edge service can call this function. Its p_user comes from Auth getUser, not the browser.
 create function public.ti8_academic_gateway(p_user uuid,p_action text,p_data jsonb)
 returns jsonb language plpgsql security invoker set search_path='' as $$
@@ -87,7 +89,7 @@ begin
    m:=(p_data->>'module')::integer; i:=(p_data->>'index')::integer; st:=p_data->>'stage'; src:=p_data->>'source'; rid:=(p_data->>'request_id')::uuid; ok:=(p_data->>'passed')::boolean;
    if m is null or m not between 1 and 12 or st is null or st not in ('theory','workshop') or i is null or src is null or rid is null or ok is null then raise exception 'Invalid attempt'; end if;
    n:=case when m=1 then 7 when m<=4 then 5 else 3 end;
-   if i<0 or i>=case when st='theory' then n else 3 end then raise exception 'Invalid item'; end if;
+   if i<0 or i>=(case when st='theory' then n else 3 end) then raise exception 'Invalid item'; end if;
    select * into found_attempt from public.ti8_verified_attempts where student_id=s.id and academic_year=y and request_id=rid;
    if found then
      if found_attempt.module<>m or found_attempt.stage<>st or found_attempt.item<>i then raise exception 'Request conflict'; end if;
