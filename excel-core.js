@@ -42,5 +42,17 @@ function evaluate(cells,key,{cols=12,rows=24,locale="es"}={}){
  try{const v=ref(key);return {value:v===null?"":v,error:""}}catch(e){const code=Object.values(E).includes(e.message)?e.message:E.syntax;return {value:code,error:code}}
 }
 function translate(formula,dr,dc,{cols=12,rows=24}={}){if(!String(formula).startsWith("="))return formula;return formula.replace(/"(?:[^"]|"")*"|(?<![\w.$])\$?[A-Za-z]{1,3}\$?[1-9]\d*(?![\w.])(?!(?:\s*)\()/g,t=>{if(t.startsWith('"'))return t;const a=addr(t),c=a.c+(a.ac?0:dc),r=a.r+(a.ar?0:dr);return c<1||r<1||c>cols||r>rows?E.ref:(a.ac?"$":"")+col(c)+(a.ar?"$":"")+r})}
-root.TI8Excel={evaluate,translate,errors:E,aliases:alias};
+// Conservative formula equivalence: use the same parser as the evaluator.
+function formulaEquivalent(a,b,{locale="es"}={}){
+ function signature(n){switch(n[0]){
+ case "ref":return ["ref",n[1].toUpperCase()];
+ case "range":return ["range",n[1].toUpperCase(),n[2].toUpperCase()];
+ case "fn":return ["fn",n[1],n[2].map(signature)];
+ case "un":return ["un",n[1],signature(n[2])];
+ case "bin":{let args=[signature(n[2]),signature(n[3])];if(["+","*","=","<>"].includes(n[1]))args.sort((a,b)=>{const x=JSON.stringify(a),y=JSON.stringify(b);return x<y?-1:x>y?1:0});return ["bin",n[1],...args]}
+ default:return n;
+ }}
+ try{if(typeof a!=="string"||typeof b!=="string"||!a.trim().startsWith("=")||!b.trim().startsWith("=")||a.length>4096||b.length>4096)return false;return JSON.stringify(signature(parse(a.trim().slice(1),locale)))===JSON.stringify(signature(parse(b.trim().slice(1),locale)))}catch{return false}
+}
+root.TI8Excel={evaluate,translate,formulaEquivalent,errors:E,aliases:alias};
 })(globalThis);
