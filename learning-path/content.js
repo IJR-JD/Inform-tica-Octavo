@@ -376,7 +376,11 @@ window.TI8LearningPath=[
             "value": 67000
           }
         },
-        "hint": "Cada fila debe tener su propia fórmula."
+        "hint": "Cada fila debe tener su propia fórmula.",
+        "vocabulary": "Ingreso, cantidad, precio unitario, subtotal",
+        "procedure": "Distingue las entradas (cantidad y precio) del resultado. Multiplica una fila a la vez; suma los subtotales solo después. Si cambia una cantidad, el total debe actualizarse.",
+        "mistake": "Sumar precios unitarios o introducir valores calculados como números fijos.",
+        "evidence": "Tabla de ventas con subtotales y total en COP."
       },
       {
         "kind": "sheet",
@@ -404,7 +408,11 @@ window.TI8LearningPath=[
             "value": 0.26666666666666666
           }
         },
-        "hint": "Resta ambos costos; divide el resultado entre ingresos."
+        "hint": "Resta ambos costos; divide el resultado entre ingresos.",
+        "vocabulary": "Costo directo, gasto operativo, utilidad, margen",
+        "procedure": "Clasifica los costos de los bienes vendidos y los gastos del negocio sin contarlos dos veces. Resta ambas categorías a los ingresos. Divide la utilidad por los ingresos, no por los costos. Formatea el cociente como porcentaje; si los ingresos son cero, informa que el margen no está definido.",
+        "mistake": "Confundir ingresos con utilidad o incluir IVA cobrado como ingreso propio.",
+        "evidence": "Informe con ingresos, costos, gastos, utilidad y margen."
       },
       {
         "kind": "sheet",
@@ -442,7 +450,11 @@ window.TI8LearningPath=[
             "value": 14000
           }
         },
-        "hint": "Conserva el escenario base; cambia únicamente la cantidad nueva."
+        "hint": "Conserva el escenario base; cambia únicamente la cantidad nueva.",
+        "vocabulary": "Escenario base, variable de entrada, sensibilidad",
+        "procedure": "Copia el escenario base a otra fila, cambia una única entrada, calcula cada ingreso con su propia referencia y compara nuevo menos base. Una diferencia negativa indica una reducción. Conserva precio, moneda y período para que la comparación sea válida.",
+        "mistake": "Cambiar simultáneamente precio y cantidad sin documentarlo.",
+        "evidence": "Dos escenarios y una diferencia verificable."
       }
     ]
   },
@@ -482,7 +494,11 @@ window.TI8LearningPath=[
             "value": 10500
           }
         },
-        "hint": "El número de fila cambia; las columnas permanecen."
+        "hint": "El número de fila cambia; las columnas permanecen.",
+        "vocabulary": "Referencia relativa, copia, desplazamiento",
+        "procedure": "Escribe una fórmula en una fila y comprueba qué columnas y filas utiliza. Al copiar una fila hacia abajo, aumenta en uno las referencias relativas. Si copias hacia la derecha, también se desplaza la letra de columna. Comprueba los resultados con datos distintos.",
+        "mistake": "Copiar resultados fijos en lugar de fórmulas.",
+        "evidence": "Dos subtotales calculados con referencias de filas diferentes."
       },
       {
         "kind": "sheet",
@@ -510,7 +526,11 @@ window.TI8LearningPath=[
             "value": 6000
           }
         },
-        "hint": "Fija E1 con dos signos $ en ambas expresiones."
+        "hint": "Fija E1 con dos signos $ en ambas expresiones.",
+        "vocabulary": "Referencia absoluta, constante, tasa",
+        "procedure": "Registra la tasa como decimal o porcentaje en una celda independiente. Escribe $ delante de la columna y de la fila en esa referencia. Copia la fórmula a otra fila y verifica que cambie el precio referenciado pero no la tasa.",
+        "mistake": "Escribir 15 en lugar de 15% o fijar la celda incorrecta.",
+        "evidence": "Dos descuentos calculados con una sola tasa fija."
       },
       {
         "kind": "choice",
@@ -524,7 +544,11 @@ window.TI8LearningPath=[
           "=$A4*C$1"
         ],
         "answer": 2,
-        "hint": "Las partes precedidas por $ no se desplazan."
+        "hint": "Las partes precedidas por $ no se desplazan.",
+        "vocabulary": "Referencia mixta, fila fija, columna fija",
+        "procedure": "Separa la letra de columna y el número de fila. Si hay $ antes de una parte, esa parte no cambia al copiar. Aplica el desplazamiento horizontal a la letra y vertical al número solamente donde corresponda.",
+        "mistake": "Creer que $A3 fija toda la dirección.",
+        "evidence": "Traducción manual de una fórmula con referencias mixtas."
       }
     ]
   },
@@ -568,7 +592,11 @@ window.TI8LearningPath=[
             "value": 18
           }
         },
-        "hint": "Usa el mismo rango para las dos funciones."
+        "hint": "Usa el mismo rango para las dos funciones.",
+        "vocabulary": "Rango, observación, suma, media aritmética",
+        "procedure": "Organiza los registros numéricos en una columna. Selecciona el intervalo que contiene únicamente los datos y calcula SUMA y PROMEDIO. La media es la suma dividida por la cantidad de números; una celda vacía no equivale a un cero.",
+        "mistake": "Incluir la fila de total dentro del rango o dividir entre el número de filas sin comprobar datos.",
+        "evidence": "Dos funciones con el mismo intervalo y comprobación manual."
       },
       {
         "kind": "sheet",
@@ -601,7 +629,11 @@ window.TI8LearningPath=[
             "value": 13
           }
         },
-        "hint": "Primero calcula los extremos y luego su diferencia."
+        "hint": "Primero calcula los extremos y luego su diferencia.",
+        "vocabulary": "Mínimo, máximo, rango",
+        "procedure": "Identifica el menor y el mayor valor con MIN y MAX. Calcula el rango como máximo menos mínimo. Dos conjuntos pueden tener el mismo rango y distribuciones distintas; no uses este valor como descripción completa.",
+        "mistake": "Restar mínimo menos máximo o interpretar el rango como un promedio.",
+        "evidence": "Tres medidas descriptivas vinculadas al mismo conjunto."
       },
       {
         "kind": "sheet",
@@ -625,7 +657,11 @@ window.TI8LearningPath=[
             "value": 3
           }
         },
-        "hint": "Usa punto y coma entre rango y criterio y comillas para el criterio."
+        "hint": "Usa punto y coma entre rango y criterio y comillas para el criterio.",
+        "vocabulary": "Criterio, conteo condicional, comparación",
+        "procedure": "Define el umbral y el operador antes de escribir la fórmula. CONTAR.SI recibe un rango y un criterio; en la configuración española se separan con punto y coma. Comprueba manualmente cuáles valores satisfacen el criterio, incluidos los iguales al umbral.",
+        "mistake": "Confundir >= con > o contar el encabezado.",
+        "evidence": "Conteo condicional y una lista manual de los registros que cumplen."
       }
     ]
   },
@@ -665,7 +701,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<main><h1>Mi empresa</h1><p>Vendemos útiles.</p><p>Registramos ventas.</p></main>",
-        "hint": "Usa un solo h1 y dos elementos p con contenido."
+        "hint": "Usa un solo h1 y dos elementos p con contenido.",
+        "vocabulary": "Etiqueta, elemento, atributo, semántica",
+        "procedure": "Empieza por la estructura: un título principal, texto dentro de párrafos y un contenedor main para el contenido principal. Las etiquetas de apertura y cierre delimitan el elemento. El visor trabaja con fragmentos; un archivo publicado necesita también doctype, html, head y body.",
+        "mistake": "Usar h1 solo para agrandar cualquier texto o escribir párrafos sin estructura.",
+        "evidence": "Fragmento semántico con título principal y dos párrafos."
       },
       {
         "kind": "code",
@@ -695,7 +735,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<section><h2>Productos</h2><ul><li>Agenda</li><li>Regla</li><li>Lápiz</li></ul></section>",
-        "hint": "Cada producto debe estar en su propio li."
+        "hint": "Cada producto debe estar en su propio li.",
+        "vocabulary": "Jerarquía, encabezado, lista, elemento li",
+        "procedure": "Agrupa información en secciones con h2. Usa ul cuando el orden no cambie el significado y ol cuando sí importe. Cada elemento de una lista se delimita con li dentro de ul u ol.",
+        "mistake": "Colocar todos los productos en un solo li o usar saltos de línea como lista.",
+        "evidence": "Sección con título y tres productos identificados."
       },
       {
         "kind": "code",
@@ -725,7 +769,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<nav><a href=\"#productos\">Ver productos</a></nav><section id=\"productos\"><h2>Catálogo</h2></section>",
-        "hint": "El href incluye #, el id no."
+        "hint": "El href incluye #, el id no.",
+        "vocabulary": "Enlace, fragmento, identificador",
+        "procedure": "Crea un destino con un id único. Construye un enlace cuyo href sea # seguido de ese id. Comprueba que al activarlo el navegador vaya al destino. Escribe un texto de enlace que indique su propósito.",
+        "mistake": "Confundir href con id o incluir # en el atributo id.",
+        "evidence": "Menú con enlace interno y destino existente."
       }
     ]
   },
@@ -763,7 +811,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<style>h1 { color: #17202b; font-size: 30px; }</style><h1>Mi sitio</h1>",
-        "hint": "Declara color y tamaño dentro de una regla h1."
+        "hint": "Declara color y tamaño dentro de una regla h1.",
+        "vocabulary": "Selector, declaración, propiedad, valor",
+        "procedure": "Identifica el elemento que deseas modificar y escribe una regla con llaves. Cada declaración contiene una propiedad y un valor separados por dos puntos. Separa declaraciones con punto y coma. Mantén un tamaño legible y comprueba contraste.",
+        "mistake": "Usar un selector que no coincide con ningún elemento o confundir color con background-color.",
+        "evidence": "Título con color y tamaño definidos por CSS."
       },
       {
         "kind": "code",
@@ -791,7 +843,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<style>.card{padding:16px;border:1px solid #333}</style><article class=\"card\"><h2>Producto</h2><p>Descripción</p></article>",
-        "hint": "La clase se selecciona con un punto."
+        "hint": "La clase se selecciona con un punto.",
+        "vocabulary": "Padding, border, margin, clase",
+        "procedure": "Selecciona la tarjeta con su clase. Aplica espacio interno para separar el contenido del borde y un borde que delimite el bloque. El margen, si lo necesitas, separa la tarjeta de sus vecinos. Comprueba que el texto no toque el borde.",
+        "mistake": "Omitir el punto del selector de clase o usar solo margin para espacio interno.",
+        "evidence": "Tarjeta con borde sólido y padding verificable."
       },
       {
         "kind": "code",
@@ -825,7 +881,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<style>main{width:100%;max-width:760px;box-sizing:border-box}</style><main><h1>Catálogo</h1><p>Contenido</p></main>",
-        "hint": "Utiliza los tres atributos de tamaño; revisa el resultado en el visor."
+        "hint": "Utiliza los tres atributos de tamaño; revisa el resultado en el visor.",
+        "vocabulary": "Ancho fluido, max-width, box-sizing",
+        "procedure": "El ancho porcentual se calcula respecto al contenedor. max-width evita líneas excesivamente largas en pantallas grandes. border-box incluye borde y padding dentro del ancho declarado. Una prueba real debe revisar también contenido largo y pantallas pequeñas.",
+        "mistake": "Fijar un ancho de 900px en una pantalla de 375px.",
+        "evidence": "Contenedor fluido con límite de ancho y modelo de caja coherente."
       }
     ]
   },
@@ -865,7 +925,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<nav><a href=\"#inicio\">Inicio</a><a href=\"#ventas\">Ventas</a></nav><main><section id=\"inicio\"><h2>Inicio</h2></section><section id=\"ventas\"><h2>Ventas</h2></section></main>",
-        "hint": "Los fragmentos deben coincidir exactamente con sus ids."
+        "hint": "Los fragmentos deben coincidir exactamente con sus ids.",
+        "vocabulary": "Navegación, sección, id, fragmento",
+        "procedure": "Planifica las secciones antes de crear el menú. Asigna ids únicos y significativos. Haz que cada href apunte al destino correspondiente y utiliza títulos h2 que ayuden a entender el contenido.",
+        "mistake": "Crear enlaces sin destino o repetir ids.",
+        "evidence": "Menú con dos destinos reales y encabezados."
       },
       {
         "kind": "code",
@@ -901,7 +965,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<table><caption>Ventas</caption><thead><tr><th>Producto</th><th>Unidades</th></tr></thead><tbody><tr><td>Agenda</td><td>5</td></tr><tr><td>Regla</td><td>8</td></tr></tbody></table>",
-        "hint": "Una fila tr contiene celdas th o td."
+        "hint": "Una fila tr contiene celdas th o td.",
+        "vocabulary": "Caption, th, td, fila",
+        "procedure": "Escribe un caption descriptivo. Define los encabezados de columna con th y los registros con td. Cada fila debe contener datos comparables en las mismas columnas. Indica unidades cuando los datos sean cuantitativos.",
+        "mistake": "Mezclar encabezados y datos o usar tablas para el diseño general.",
+        "evidence": "Tabla con título, encabezados y dos filas completas."
       },
       {
         "kind": "choice",
@@ -915,7 +983,11 @@ window.TI8LearningPath=[
           "alt=\"bonito\""
         ],
         "answer": 1,
-        "hint": "Describe la información importante, no el nombre del archivo."
+        "hint": "Describe la información importante, no el nombre del archivo.",
+        "vocabulary": "Texto alternativo, imagen informativa, imagen decorativa",
+        "procedure": "El alt de una imagen informativa comunica su significado en el contexto; no repite el nombre de archivo. Para imágenes decorativas se puede usar alt vacío. Un gráfico complejo puede necesitar explicación textual adicional con valores y tendencias.",
+        "mistake": "Escribir solo imagen o gráfico sin comunicar la información.",
+        "evidence": "Alternativa textual que identifica la categoría máxima y su valor."
       }
     ]
   },
@@ -964,7 +1036,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<header><h1>Papelería escolar</h1></header><nav><a href=\"#catalogo\">Catálogo</a><a href=\"#resultados\">Resultados</a></nav><main><section id=\"catalogo\"><h2>Catálogo</h2></section><section id=\"resultados\"><h2>Resultados</h2></section></main>",
-        "hint": "Los nombres de los ids deben coincidir con los enlaces."
+        "hint": "Los nombres de los ids deben coincidir con los enlaces.",
+        "vocabulary": "Público, objetivo, arquitectura, sección",
+        "procedure": "Define quién usará el sitio y qué información necesita. Crea un título, un menú corto y secciones con encabezados. Mantén una estructura coherente antes de incorporar estilos.",
+        "mistake": "Añadir efectos visuales antes de asegurar navegación y contenido.",
+        "evidence": "Estructura de sitio empresarial con catálogo y resultados."
       },
       {
         "kind": "code",
@@ -994,7 +1070,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<main><table><caption>Ventas (unidades)</caption><tr><th>Producto</th><th>Unidades</th></tr><tr><td>A</td><td>18</td></tr><tr><td>B</td><td>26</td></tr></table><p id=\"conclusion\">B supera a A en 8 unidades.</p></main>",
-        "hint": "La revisión automática comprueba estructura; el docente verifica la conclusión numérica."
+        "hint": "La revisión automática comprueba estructura; el docente verifica la conclusión numérica.",
+        "vocabulary": "Fuente, unidad, evidencia, conclusión",
+        "procedure": "Organiza las ventas en una tabla con encabezados y unidades. Comprueba cada registro, compara valores y redacta una conclusión que indique la magnitud de la diferencia. Identifica la fuente de datos de la empresa; no inventes cifras.",
+        "mistake": "Afirmar que un producto es mejor sin una métrica definida.",
+        "evidence": "Tabla de datos y conclusión cuantitativa para revisión docente."
       },
       {
         "kind": "code",
@@ -1031,7 +1111,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<style>main{width:100%;box-sizing:border-box}</style><header><h1>Proyecto</h1></header><nav><a href=\"#evidencia\">Evidencia</a></nav><main><section id=\"evidencia\"><h2>Resultados</h2></section></main>",
-        "hint": "Comprueba estructura y CSS; exporta y prueba en un navegador real."
+        "hint": "Comprueba estructura y CSS; exporta y prueba en un navegador real.",
+        "vocabulary": "Integración, CSS, responsividad, prueba",
+        "procedure": "Une las secciones y enlaces ya comprobados. Define un contenedor fluido y revisa la jerarquía de títulos. Prueba el sitio en una pantalla pequeña y una grande. Revisa contraste, navegación y autorización de recursos antes de publicar.",
+        "mistake": "Confundir una vista previa con un sitio publicado y validado.",
+        "evidence": "Fragmento integrado y una prueba documentada en navegador."
       }
     ]
   },
@@ -1063,7 +1147,11 @@ window.TI8LearningPath=[
             "value": 22
           }
         },
-        "hint": "Compara la especificación con el operador usado."
+        "hint": "Compara la especificación con el operador usado.",
+        "vocabulary": "Caso de prueba, entrada, esperado, observado",
+        "procedure": "Especifica datos conocidos y calcula manualmente el resultado esperado. Ejecuta la fórmula y compara. Si difiere, identifica la causa, corrige y vuelve a probar. Repite con otras entradas para evitar que un resultado fijo parezca correcto.",
+        "mistake": "Modificar el resultado en lugar de corregir la fórmula.",
+        "evidence": "Caso de cálculo corregido con resultado comprobable."
       },
       {
         "kind": "code",
@@ -1093,7 +1181,11 @@ window.TI8LearningPath=[
           ]
         ],
         "solution": "<nav><a href=\"#datos\">Consultar datos</a></nav><section id=\"datos\"><h2>Datos</h2></section>",
-        "hint": "El selector del destino y el fragmento deben coincidir."
+        "hint": "El selector del destino y el fragmento deben coincidir.",
+        "vocabulary": "Enlace roto, destino, regresión",
+        "procedure": "Inspecciona el href y busca el id correspondiente. Corrige el fragmento, verifica que el destino sea único y prueba el enlace de nuevo. Revisa los demás enlaces para detectar efectos no deseados.",
+        "mistake": "Eliminar un enlace roto sin comprobar que la navegación siga siendo útil.",
+        "evidence": "Enlace funcional con destino válido."
       },
       {
         "kind": "choice",
@@ -1107,7 +1199,11 @@ window.TI8LearningPath=[
           "Una nota que dice funciona"
         ],
         "answer": 1,
-        "hint": "Identifica las condiciones y el resultado, no solo la apariencia."
+        "hint": "Identifica las condiciones y el resultado, no solo la apariencia.",
+        "vocabulary": "Matriz de pruebas, reproducibilidad, aceptación",
+        "procedure": "Registra la versión del producto y el ancho de pantalla. Especifica pasos, resultado esperado, observado y estado. Adjunta evidencia cuando sea útil y registra el resultado después de corregir. Prueba funciones y diseño por separado.",
+        "mistake": "Anotar solo aprobado sin describir las condiciones de prueba.",
+        "evidence": "Caso reproducible con pasos y resultado observado."
       }
     ]
   }
