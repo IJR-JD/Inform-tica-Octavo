@@ -2,6 +2,7 @@
 -- Migration 001: protected academic foundation, email-independent identity.
 -- Apply ONLY to project cbrekmtcjxsmwgeqzhlb after confirming access.
 -- No student accounts, student names, emails, or enrolment secrets are created here.
+begin;
 create extension if not exists pgcrypto;
 
 create table if not exists public.ti8_classes (
@@ -37,13 +38,16 @@ create table if not exists public.ti8_class_memberships (
 );
 create index if not exists ti8_class_memberships_student_idx on public.ti8_class_memberships(student_id);
 create table if not exists public.ti8_lessons (
- id text primary key check (id ~ '^ti8-[a-z0-9-]{3,80}$'),
+ id text primary key check (id ~ '^ti8-[a-z0-9-]{2,80}$'),
  title text not null,
  unit_number integer not null check (unit_number between 1 and 60),
  position integer not null default 1,
  published boolean not null default false,
  created_at timestamptz not null default now()
 );
+-- Repair the original constraint if an earlier non-atomic installation left the table behind.
+alter table public.ti8_lessons drop constraint if exists ti8_lessons_id_check;
+alter table public.ti8_lessons add constraint ti8_lessons_id_check check (id ~ '^ti8-[a-z0-9-]{2,80}$');
 create index if not exists ti8_lessons_unit_idx on public.ti8_lessons(unit_number,position);
 create table if not exists public.ti8_lesson_progress (
  student_id uuid not null references public.ti8_students(id) on delete cascade,
@@ -82,12 +86,13 @@ alter table public.ti8_evaluation_attempts enable row level security;
 -- to student identities, memberships or role assignments.
 revoke all on public.ti8_classes,public.ti8_staff,public.ti8_students,
   public.ti8_class_memberships,public.ti8_lessons,
-  public.ti8_lesson_progress,public.ti8_evaluation_attempts from anon;
+  public.ti8_lesson_progress,public.ti8_evaluation_attempts from public,anon,authenticated;
 grant select on public.ti8_classes,public.ti8_staff,public.ti8_students,
   public.ti8_class_memberships,public.ti8_lessons,
   public.ti8_lesson_progress,public.ti8_evaluation_attempts to authenticated;
 
 -- Policies are created in a single DO block to keep migrations idempotent.
+drop policy if exists classes_member_read on public.ti8_classes;
 do $policies$
 begin
  if not exists(select 1 from pg_policies where schemaname='public' and tablename='ti8_staff' and policyname='staff_self_read') then
@@ -103,7 +108,7 @@ begin
   using (exists (
     select 1 from public.ti8_class_memberships m
     join public.ti8_students s on s.id = m.student_id
-    where m.class_id = id and s.auth_user_id = (select auth.uid()) and s.account_status = 'active' and m.status = 'enrolled'
+    where m.class_id = ti8_classes.id and s.auth_user_id = (select auth.uid()) and s.account_status = 'active' and m.status = 'enrolled'
   ));
  end if;
  if not exists(select 1 from pg_policies where schemaname='public' and tablename='ti8_class_memberships' and policyname='membership_self_read') then
@@ -153,3 +158,5 @@ on conflict (id) do nothing;
 -- (1) code-based account claim, (2) anonymous Auth onboarding,
 -- (3) teacher-side management API and student write policies.
 -- A public registration token is NOT safe as the sole authentication factor.
+
+commit;

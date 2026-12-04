@@ -1,5 +1,6 @@
 -- Synthetic fixtures only; run against ephemeral Postgres, NEVER the institutional database.
 begin;
+do $$begin if (select count(*) from public.ti8_lessons)<>12 or not exists(select 1 from public.ti8_lessons where id='ti8-qa') then raise exception 'Incomplete curriculum seed'; end if; end $$;
 insert into auth.users(id) values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002'),('00000000-0000-4000-8000-000000000003');
 insert into public.ti8_classes(academic_year,code,title) values (2027,'8A','Test A'),(2027,'8B','Test B'),(2028,'8A','Test A next year');
 insert into public.ti8_students(auth_user_id,student_code,account_status,linked_at) values ('00000000-0000-4000-8000-000000000001','TEST_A','active',now()),('00000000-0000-4000-8000-000000000002','TEST_B','active',now());
@@ -27,11 +28,23 @@ begin
  rejected:=false;begin perform public.ti8_academic_gateway(a,'progress','{"year":2027}');exception when others then rejected:=SQLERRM='Forbidden';end;if not rejected then raise exception 'Disabled account accepted';end if;
  raise notice 'PASS: gateway ACL, prerequisite, wrong answer, idempotency, entry, student/year isolation, teacher scope, disabled account';
 end $$;
+update public.ti8_students set account_status='active' where auth_user_id='00000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+do $$
+begin
+ if (select count(*) from public.ti8_classes)<>2 or exists(select 1 from public.ti8_classes where code='8B') then raise exception 'Class membership RLS failure';end if;
+ if (select count(*) from public.ti8_students)<>1 or exists(select 1 from public.ti8_students where student_code='TEST_B') then raise exception 'Student RLS failure';end if;
+ if has_table_privilege(current_user,'public.ti8_students','UPDATE') or has_table_privilege(current_user,'public.ti8_verified_mastery','SELECT') then raise exception 'Excess client privilege';end if;
+ raise notice 'PASS authenticated RLS and direct access denial';
+end $$;
+reset role;
 set local role service_role;
-do $begin
+do $$
+begin
  perform public.ti8_academic_gateway('00000000-0000-4000-8000-000000000002','progress','{"year":2027}');
  perform public.ti8_academic_gateway('00000000-0000-4000-8000-000000000002','attempt','{"year":2027,"module":1,"stage":"theory","index":0,"passed":true,"source":"local","request_id":"00000000-0000-4000-8000-000000000020"}');
  raise notice 'PASS actual service-role SQL privileges';
-end $;
+end $$;
 reset role;
 rollback;
