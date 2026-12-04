@@ -12,5 +12,5 @@
 .journey-nav-item.is-current[aria-current=step]{background:#17202b;color:#fff}
 .journey-nav-item.is-current[aria-current=step] .journey-nav-text,.journey-nav-item.is-current[aria-current=step] .journey-num,.journey-nav-item.is-current[aria-current=step] .journey-status{color:#fff}
 @media(max-width:980px){.module-lesson-shell>.ti8-pager,.module-lesson-shell>#moduleLessons,.module-lesson-shell>.module-side{grid-column:auto;grid-row:auto}}
-@media(max-width:840px){.journey-layout>.ti8-pager,.journey-layout>#journeyStage,.journey-layout>.journey-sidebar{grid-column:auto;grid-row:auto}}
+@media(max-width:1060px){.journey-layout>.ti8-pager,.journey-layout>#journeyStage,.journey-layout>.journey-sidebar{grid-column:auto;grid-row:auto}}
 @media(max-width:420px){.ti8-pager{padding:9px}.ti8-pager-top button{padding:8px;font-size:.8rem}.ti8-page-count{font-size:.75rem}}

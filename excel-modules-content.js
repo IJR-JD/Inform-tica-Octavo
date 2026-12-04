@@ -1,7 +1,7 @@
 window.IJRExcelModuleContent={
   "2": {
     "title": "Operaciones y fórmulas",
-    "intro": "Comprende las referencias y construye expresiones reales: suma, resta, multiplicación, división y operaciones combinadas. Completa cada hoja para desbloquear la siguiente.",
+    "intro": "Comprende las referencias y construye expresiones reales: suma, resta, multiplicación, división y operaciones combinadas. Al comprobar correctamente una hoja, se abrirá el concepto siguiente. Puedes repasar cualquier tema desde el índice.",
     "video": "topic-02",
     "items": [
       {
