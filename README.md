@@ -31,3 +31,6 @@ My First Enterprise now has a responsive guided route, worked examples, evidence
 
 ### Focused navigation — Units 01–04
 One active concept at a time, same explanations, examples, videos and interactive sheets. A successful check saves existing progress and advances automatically; errors stay in place. Sidebar and URL fragments allow free review; no-JavaScript fallback remains available. All localStorage keys are unchanged.
+
+### Dedicated Theory and Workshop routes
+All twelve cards now route to a dedicated applied workshop with three challenges. Complementary topics 05–12 have three guided theory concepts each. Existing 01–04 guided theory is preserved. The new workshop state is local and distinct from previous checkpoints; no institutional Supabase writes. Browser tests exercise all 36 solutions and reject incorrect answers.

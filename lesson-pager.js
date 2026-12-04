@@ -7,6 +7,7 @@ window.TI8LessonPager=function({host,nav,progress,finishHref,finishLabel}){
  const controls=document.createElement("div");controls.className="ti8-pager";
  controls.innerHTML='<div class="ti8-pager-top"><button type="button" class="ti8-prev">← Anterior</button><span class="ti8-page-count"></span><button type="button" class="ti8-next">Siguiente →</button></div><p class="ti8-pager-notice" role="status" aria-live="polite" hidden></p>';
  host.before(controls);
+ const id=Number(location.pathname.match(/unidad-0([1-4])-excel/)?.[1]);if(id){const a=document.createElement("a");a.className="ti8-workshop-link";a.href="../learning-path/?topic="+id+"&view=workshop";a.textContent="Abrir Workshop de la unidad →";controls.append(a)}
  const prev=controls.querySelector(".ti8-prev"),next=controls.querySelector(".ti8-next"),counter=controls.querySelector(".ti8-page-count"),notice=controls.querySelector(".ti8-pager-notice");
  const valid=i=>Number.isInteger(i)&&i>=0&&i<count;
  const fromHash=()=>lessons.findIndex(el=>el.id===location.hash.slice(1));

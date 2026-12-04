@@ -43,9 +43,9 @@ try{
  const res=await page.goto(ORIGIN+"/unidad-01-excel/?qa=seq-v4",{waitUntil:"domcontentloaded"});
  check(res?.status()===200,"Unit 01 returns HTTP 200");
  await page.locator("#lesson-1 .live-sheet").waitFor({state:"visible",timeout:18000});
- check(await page.locator(".study-lesson").count()===7,"Seven real lessons are rendered");
- check(await page.locator(".study-video video").count()===7,"Seven Full HD videos retained");
- check(await page.locator(".live-spreadsheet").count()===7,"Seven real editable spreadsheets created");
+ check(await page.locator("#journeyStage>.study-lesson").count()===7,"Seven real lessons are rendered");
+ check(await page.locator("#journeyStage .study-video video").count()===7,"Seven Full HD videos retained");
+ check(await page.locator("#journeyStage .live-spreadsheet").count()===7,"Seven real editable spreadsheets created");
  check(await page.locator("#practicePhase").isHidden(),"Final lab initially closed");
  check(await page.locator("#openPractice").isVisible(),"Final lab accessible before any approvals");
  await page.locator("#openPractice").click();check(await page.locator("#steps button:enabled").count()===7,"All seven final lab tasks accessible");await page.locator("#restartTheory").click();

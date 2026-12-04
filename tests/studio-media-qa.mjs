@@ -12,13 +12,9 @@ try{
  assert.equal(await p.locator("#topicGrid video").count(),0);
  await p.screenshot({path:"qa-visual/hub-desktop.png",fullPage:true,animations:"disabled"});
  await p.locator(".hub-topic-card").nth(4).locator(".theory-action").click();
- assert.ok(await p.locator("#hubFigure .motion-timeline button").count()>=4);
- const btn=p.locator("#hubFigure .motion-timeline button").nth(2);await btn.click();
- assert.equal(await btn.getAttribute("aria-current"),"step");
- assert.match(await p.locator("#hubFigure .motion-explanation").innerText(),/Paso 3/);
- await p.locator("#hubFigure").screenshot({path:"qa-visual/vector-player.png",animations:"disabled"});
- await p.locator("#hubFigure .motion-speed").selectOption("1.5");
- assert.equal(await p.locator("#hubFigure video").evaluate(v=>v.autoplay),false);
+ await p.locator('html[data-lp-ready="true"]').waitFor();await p.locator("#lp-lesson details summary").click();await p.locator("#lp-lesson .motion-timeline button").first().waitFor();assert.ok(await p.locator("#lp-lesson .motion-timeline button").count()>=4);
+ const btn=p.locator("#lp-lesson .motion-timeline button").nth(2);await btn.click();assert.equal(await btn.getAttribute("aria-current"),"step");
+ await p.locator("#lp-lesson details").screenshot({path:"qa-visual/vector-player.png",animations:"disabled"});assert.equal(await p.locator("#lp-lesson video").first().evaluate(v=>v.autoplay),false);
  await p.goto(origin+"unidad-01-excel/");
  const details=p.locator(".studio-vector-detail").first();await details.locator("summary").click();
  await details.locator("svg").waitFor();assert.ok(await details.locator(".motion-timeline button").count()>0);
