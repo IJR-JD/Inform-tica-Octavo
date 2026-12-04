@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {readFile,access} from "node:fs/promises";
+const read=p=>readFile(new URL("../"+p,import.meta.url),"utf8");
+const readWindow=async(p,name)=>new Function("window",await read(p)+";return window."+name)({});
+const [lp,modules,client,server,html,core,serverCore,checks,serverChecks]=await Promise.all([readWindow("learning-path/content.js","TI8LearningPath"),readWindow("excel-modules-content.js","IJRExcelModuleContent"),readWindow("academic/catalog.js","TI8AcademicCatalog"),read("supabase/functions/ti8-academic/catalog.json").then(JSON.parse),read("unidad-01-excel/index.html"),read("excel-core.js"),read("supabase/functions/ti8-academic/excel-core.js"),read("learning-path/checks.js"),read("supabase/functions/ti8-academic/checks.js")]);
+assert.equal(core,serverCore,"Excel engine drift");assert.equal(checks,serverChecks,"Assessment validator drift");assert.equal(client.length,82);assert.equal(server.length,82);
+const begin=html.indexOf("const EX=["),end=html.indexOf("const KEY=",begin),ex=new Function(html.slice(begin,end)+";return EX")();
+const map=new Map(server.map(x=>[[x.module,x.stage,x.index].join(":"),x]));assert.equal(map.size,82);
+for(const x of client){const k=[x.module,x.stage,x.index].join(":"),sv=map.get(k);assert.ok(sv,k);assert.equal(x.kind,sv.kind,k);assert.equal(x.task,sv.task,k);assert.equal(x.title,sv.title,k);assert.deepEqual(x.targetRefs,Object.keys(sv.targets||{}),k);
+if(x.kind==="choice")assert.deepEqual(x.options,sv.options,k);if(x.kind==="sheet")assert.deepEqual(x.seed,sv.seed,k);if(x.kind==="code")assert.equal(x.starter,sv.starter,k);
+assert.ok(x.example&&x.concept&&x.moduleTitle,k);assert.ok(/^(topic-\d{2}|u01-[a-z]+)$/.test(x.video),k);await access(new URL("../assets/videos/"+x.video+".mp4",import.meta.url));
+assert.ok(!Object.hasOwn(x,"solution")&&!Object.hasOwn(x,"answer")&&!Object.hasOwn(x,"targets"),"Do not add server solutions to academic client catalog");
+const original=x.stage==="workshop"?lp[x.module-1].items[x.index]:x.module===1?ex[x.index]:x.module<=4?modules[x.module].items[x.index]:lp[x.module-1].items[x.index].theoryCheck;
+if(x.kind==="choice")assert.equal(sv.answer,original.answer,k);if(x.kind==="code")assert.deepEqual(sv.checks,original.checks,k);if(x.kind==="sheet"){const expected=x.stage==="theory"&&x.module===1?Object.fromEntries(Object.entries(original.check).map(([ref,value])=>[ref,{value,...(original.mustFormula?.includes(ref)?{formula:original.formula}:{})}])):Object.fromEntries(Object.entries(original.targets).map(([ref,t])=>[ref,{value:t.result??t.value,...(t.formula?{formula:t.formula}:{})}]));for(const [ref,t] of Object.entries(expected)){assert.equal(sv.targets[ref]?.value,t.value,k+"/"+ref);assert.equal(sv.targets[ref]?.formula,t.formula,k+"/"+ref)}assert.equal(Object.keys(sv.targets).length,Object.keys(expected).length,k)}
+}
+console.log("PASS catalog contract: 82 activities, matching exercises/targets, all media files exist, shared validator and engine byte parity");

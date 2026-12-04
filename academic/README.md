@@ -1,0 +1,21 @@
+# Institutional TI8 — activation gate
+Target only: cbrekmtcjxsmwgeqzhlb. Current connector has no permission. Do not use a personal project. No real student data or credentials in GitHub. This branch is a review candidate, NOT an activated service.
+
+## Integration
+Academic workspace uses the same 82 tasks and shared formula/preview/selection engines. Browser practice remains separate; no client-completed flags are imported as authoritative progress. The server validates the submitted answers, serializes attempts per student, enforces Theory before Workshop and each previous item, and stores verified completion per academic year. Login and refresh tokens are memory-only; logout or reload requires authentication again. Online-first: successful attempts persist across devices and origins; offline attempts are not queued durably. The UI records successful authenticated entry, not physical attendance. Public practice contains answers, so this is formative, not secure examination or official grading. Exact formula constraints remain as in existing validators. The capstone and diagnostic retain their separate practice flows.
+
+## Activation checklist
+1. Reconnect institutional Supabase with authorized project scope; inspect schema, migrations, Auth settings and issues. Confirm school approval for roster and roles. Apply 001 only if needed, 002 only if appropriate, 003 after compatibility review. No destructive migration.
+2. Provision verified institutional Auth accounts through the authorized administrator. Link students to ti8_students with active status and enrolled membership for 8A/8B/8C and appropriate academic year. Assign teachers through ti8_staff and ti8_staff_classes. Do not create public self-claim or open registration.
+3. Deploy ti8-academic Edge Function with its five source files (index.ts, validator.mjs, catalog.json, excel-core.js, checks.js), JWT verification enabled where compatible with project signing keys; the handler also verifies every user token with Auth. Review dependency versions and runtime compatibility. Never expose service-role credentials. Set ONLY the institutional publishable key in academic/config.js and enable only after tests pass.
+4. Verify anonymous denial, disabled/unenrolled student denial, two students cannot read each other's records, class-limited teacher access, year isolation, direct RPC denial, wrong answer rejection, prerequisite bypass denial, repeated request idempotency and concurrent attempts. Test all 82 tasks, actual web and localhost login/resume, logout/shared-PC isolation, and server timestamp. Verify on staging or synthetic approved test accounts; delete test accounts only with permission.
+5. Merge and enable after approval. Do not call this release institutional-ready without actual end-to-end QA against the institutional project.
+
+## Tests and limitations
+The synthetic CI validates the real server validator, runs the migration against an ephemeral PostgreSQL service with synthetic Auth roles and fixtures, and exercises the UI in Chromium against a mocked API. A mock cannot certify Supabase Auth, CORS, deployment, web/local live sync, or actual school attendance. The institutional workspace is a separate authenticated route using the same exercise catalog and shared engines; it does not convert legacy practice progress or replace the original rich media pages. Diagnostic and capstone still require separate institutional integration.
+
+## Exercise integrity
+Academic sheet mode locks all non-target cells, including original inputs and unused cells. The server rejects any submitted modification outside the task target references. This is intentionally stricter than free practice: it preserves the given dataset and tests only the required skill. Public practice remains unchanged.
+
+## Ordered curriculum
+Institutional mode enforces all previous modules as well as Theory and Workshop prerequisites at the SQL gateway and frontend. It resumes the first incomplete module. It reuses original media, explanations, vocabulary and procedures; public practice remains available without academic credit. A successful attempt is durable evidence, not revoked by subsequent review. Live authentication remains disabled pending authorized project access.

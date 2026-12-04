@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser=await chromium.launch({headless:true});
 const paths=["","unidad-00-diagnostico/","unidad-01-excel/","unidad-02-excel/","unidad-03-excel/","unidad-04-excel/","excel-sandbox/"];
-const navPaths=[...paths,"excel-enterprise-3d/","proyecto-empresa/"];
+const navPaths=[...paths,"excel-enterprise-3d/","proyecto-empresa/","academic/"];
 const origin="http://127.0.0.1:8765/";
 try{
  for(const width of [375,768,1440]){
