@@ -37,13 +37,13 @@ function sync(){
  $("modulePercent").textContent=Math.round(100*correct/count)+"%";
  $("moduleProgress").textContent=correct+" de "+count+" ejercicios registrados";
  $("moduleProgressBar").style.width=(100*correct/count)+"%";
- $("moduleFeedback").textContent=correct===count?"✓ Módulo completado. Continúa al siguiente módulo.":"Todos los contenidos están disponibles. Elige cualquier ejercicio y pulsa «Comprobar» para registrar tu avance.";
+ $("moduleFeedback").textContent=correct===count?"✓ Teoría completada. Continúa al Workshop.":"Aprueba cada ejercicio para desbloquear el siguiente concepto.";
  document.querySelectorAll("[data-module-link]").forEach((a,i)=>{
   a.classList.remove("is-locked");a.classList.toggle("is-done",progress[i]);a.setAttribute("aria-disabled","false");a.href="#module-step-"+(i+1);a.tabIndex=0;
   a.querySelector(".module-state").textContent=progress[i]?"✓":"↗";
  });
  document.querySelectorAll(".module-lesson").forEach(x=>{const next=x.querySelector(".module-next");if(next)next.hidden=false});
- $("finishModule").hidden=false;
+ $("finishModule").hidden=!progress.every(Boolean);window.TI8Mastery.setLink($("finishModule"),progress.every(Boolean));pager?.refresh();
 }
 function evaluate(cells,ref){const r=TI8Excel.evaluate(cells,ref,{cols:5,rows:6});return typeof r.value==="boolean"?(r.value?"VERDADERO":"FALSO"):r.value}
 function sheet(item,i){
@@ -189,7 +189,7 @@ function sheet(item,i){
   }
   progress[i]=true;cache[i]={...cells};save();sync();
   feedback.className="live-feedback live-feedback-success";
-  feedback.textContent="✓ Ejercicio registrado y aprobado. "+(progress.every(Boolean)?"Has completado el módulo.":"Puedes practicar cualquier concepto.");
+  feedback.textContent="✓ Ejercicio registrado y aprobado. "+(progress.every(Boolean)?"Has completado el módulo.":"El siguiente concepto se ha desbloqueado.");
   pager?.approved(i);
  };
  reset.onclick=()=>{
@@ -262,8 +262,8 @@ function render(){
  nav.replaceChildren(navFragment);container.replaceChildren(lessonFragment);
  $("moduleNo").textContent="THEORY "+String(moduleNo).padStart(2,"0")+" · EXCEL LEARNING PATH";
  $("moduleIndexTitle").textContent="Conceptos del módulo "+moduleNo;
- $("finishModule").href=moduleNo===4?"../":"../unidad-0"+(moduleNo+1)+"-excel/";
- $("finishModule").textContent=moduleNo===4?"Volver al Learning Hub":"Continuar al módulo "+(moduleNo+1)+" →";
+ $("finishModule").href="../learning-path/?topic="+moduleNo+"&view=workshop";
+ $("finishModule").textContent="Continuar al Workshop "+String(moduleNo).padStart(2,"0")+" →";
  sync();
  pager=window.TI8LessonPager({host:container,nav,progress:()=>progress,finishHref:$("finishModule").href,finishLabel:$("finishModule").textContent});
  $("moduleFallback").hidden=true;

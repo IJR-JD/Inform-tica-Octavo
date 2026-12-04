@@ -49,13 +49,15 @@ function showProgress(){
  $("progressLabel").textContent=n+" de 7 ejercicios registrados y aprobados";
  $("progressFill").style.width=(100*n/7)+"%";
  const summary=$("journeySummary");
- if(summary)summary.textContent=n===7?"✓ Todos los ejercicios fueron aprobados.":"Todos los conceptos están disponibles. Elige cualquier ejercicio y comprueba tu respuesta para registrar el avance.";
+ if(summary)summary.textContent=n===7?"✓ Todos los ejercicios fueron aprobados.":"Aprueba cada ejercicio para desbloquear el siguiente concepto. Puedes repasar los conceptos ya habilitados.";
  nav.querySelectorAll("a[data-lesson]").forEach((a,i)=>{
   a.classList.toggle("is-done",progress[i]);a.classList.remove("is-locked");a.setAttribute("aria-disabled","false");a.tabIndex=0;a.href="#lesson-"+(i+1);a.title="Abrir concepto "+(i+1);
   const state=a.querySelector(".journey-status");if(state)state.textContent=progress[i]?"✓":"↗";
  });
  for(let i=0;i<7;i++){const section=$("lesson-"+(i+1));if(!section)continue;const next=section.querySelector(".study-next-link");if(next){next.hidden=false;next.setAttribute("aria-disabled","false");next.tabIndex=0}}
- const button=$("openPractice");if(button){button.hidden=false;button.disabled=false}
+ const button=$("openPractice");if(button){button.hidden=false;button.disabled=!progress.every(Boolean)}
+ if(!progress.every(Boolean))lab.hidden=true;
+ pager?.refresh();
 }
 function cellValue(cells,k){const r=TI8Excel.evaluate(cells,k,{cols:5,rows:6});return typeof r.value==="boolean"?(r.value?"VERDADERO":"FALSO"):r.value}
 function spreadsheet(ex,index){
@@ -239,7 +241,7 @@ function spreadsheet(ex,index){
   }
   progress[index]=true;save();saveAnswers(index,cells);showProgress();
   feedback.className="live-feedback live-feedback-success";
-  feedback.textContent="✓ Ejercicio registrado y aprobado. "+ex.worked+(progress.every(Boolean)?" ¡Completaste los siete conceptos!":" Puedes practicar cualquier concepto.");
+  feedback.textContent="✓ Ejercicio registrado y aprobado. "+ex.worked+(progress.every(Boolean)?" ¡Completaste los siete conceptos!":" El siguiente concepto se ha desbloqueado.");
   const next=document.getElementById("lesson-"+(index+2));
   if(next)next.querySelector(".live-sheet")?.classList.add("live-next-available");
   pager?.approved(index);
@@ -339,12 +341,12 @@ function assembleLesson(i){
 try{
  if(!window.TI8Excel)throw Error("Motor de cálculo no disponible");
  const lessons=document.createDocumentFragment();for(let i=0;i<7;i++)lessons.append(assembleLesson(i));
- buildNav();host.replaceChildren(lessons);showProgress();pager=window.TI8LessonPager({host,nav,progress:()=>progress,finishHref:"../unidad-02-excel/",finishLabel:"Continuar a Unidad 02 · Fórmulas →"});$("unit1Fallback").hidden=true;document.documentElement.dataset.learningReady="true";
+ buildNav();host.replaceChildren(lessons);showProgress();pager=window.TI8LessonPager({host,nav,progress:()=>progress,finishHref:"../learning-path/?topic=1&view=workshop",finishLabel:"Continuar al Workshop 01 →"});$("unit1Fallback").hidden=true;document.documentElement.dataset.learningReady="true";
 }catch(error){console.error("TI8 interactive unit 1:",error);host.replaceChildren();nav.replaceChildren();document.querySelector(".ti8-pager")?.remove();$("unit1Fallback").hidden=false;return;}
 $("openPractice").hidden=false;
 $("openPractice").textContent="Abrir laboratorio final de 7 retos →";
 $("openPractice").onclick=()=>{
-
+ if(!progress.every(Boolean))return;
  lab.hidden=false;
  if(typeof window.startPractice==="function")window.startPractice();
  lab.scrollIntoView({behavior:"smooth",block:"start"});

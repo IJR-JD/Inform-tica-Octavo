@@ -14,3 +14,4 @@
 @media(max-width:980px){.module-lesson-shell>.ti8-pager,.module-lesson-shell>#moduleLessons,.module-lesson-shell>.module-side{grid-column:auto;grid-row:auto}}
 @media(max-width:1060px){.journey-layout>.ti8-pager,.journey-layout>#journeyStage,.journey-layout>.journey-sidebar{grid-column:auto;grid-row:auto}}
 @media(max-width:420px){.ti8-pager{padding:9px}.ti8-pager-top button{padding:8px;font-size:.8rem}.ti8-page-count{font-size:.75rem}}
+.journey-nav-item.is-locked,.ti8-workshop-link[aria-disabled=true]{opacity:.52;cursor:not-allowed;text-decoration:none}.ti8-workshop-link[aria-disabled=true]{pointer-events:none}.ti8-workshop-link[aria-disabled=true]::after{content:" · Aprueba todos los conceptos"}.study-next-link[hidden]{display:none!important}
